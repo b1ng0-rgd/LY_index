@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Решатель C++</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1524;--panel:#13223a;--border:#25395c;--edge:#31496f;--text:#f0f4fb;--muted:#9aabc7;--accent:#e5484d;--accent2:#f4b23e;--code-bg:#0a1220;--code-card:#0a1220;--ok:#4ade80;--err:#f87171;--kw:#fda4af;--typ:#fbbf24;--std:#fcd34d;--fn:#fdba74;--str:#a7f3c3;--num:#fcd34d;--cmt:#64789a;--pre:#9aabc7;--ln:#3d5378;--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.35);--glow:color-mix(in srgb,var(--accent) 26%,transparent);--grid:rgba(190,205,235,.05);
+--sans:inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"JetBrains Mono","SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);font:15px/1.6 var(--sans);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body::before{content:"";position:fixed;inset:0;z-index:-8;pointer-events:none;background:
+  radial-gradient(900px 480px at 14% -6%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 70%),
+  radial-gradient(1000px 540px at 88% -5%,color-mix(in srgb,var(--accent2) 15%,transparent),transparent 70%),
+  radial-gradient(1300px 560px at 50% -12%,rgba(154,187,255,.14),transparent 70%),
+  radial-gradient(1500px 700px at 50% 118%,rgba(226,238,255,.07),transparent 62%),
+  linear-gradient(180deg,#0e1a34 0%,var(--bg) 46%)}
+body::after{content:"";position:fixed;inset:0;z-index:-9;pointer-events:none;background:
+  radial-gradient(3px 3px at 11% 14%,rgba(244,178,62,.55),transparent 60%),
+  radial-gradient(2px 2px at 26% 7%,rgba(255,255,255,.5),transparent 60%),
+  radial-gradient(2.5px 2.5px at 44% 17%,rgba(229,72,77,.45),transparent 60%),
+  radial-gradient(2px 2px at 63% 6%,rgba(255,255,255,.45),transparent 60%),
+  radial-gradient(3px 3px at 79% 13%,rgba(244,178,62,.5),transparent 60%),
+  radial-gradient(2px 2px at 92% 22%,rgba(255,255,255,.4),transparent 60%),
+  radial-gradient(2.5px 2.5px at 6% 30%,rgba(229,72,77,.35),transparent 60%),
+  radial-gradient(2px 2px at 96% 38%,rgba(244,178,62,.35),transparent 60%),
+  radial-gradient(58% 110px at 12% 102%,rgba(228,239,255,.11),transparent 72%),
+  radial-gradient(52% 80px at 48% 103%,rgba(228,239,255,.09),transparent 72%),
+  radial-gradient(62% 130px at 86% 101%,rgba(228,239,255,.12),transparent 72%)}
+
+header{max-width:860px;margin:0 auto;padding:14px 20px 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:700 13px var(--mono);color:#2b0709;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 20px var(--glow)}
+.brand-mark{position:relative;border-radius:50% 50% 46% 46%;width:39px;height:39px;margin:0 2px 0 1px;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95) 0 5%,rgba(255,255,255,.38) 12%,transparent 24%),radial-gradient(circle at 42% 38%,#fff8d8 0,#f4c451 46%,#b87516 100%);border:1px solid rgba(255,230,157,.86);box-shadow:0 7px 22px rgba(244,178,62,.24),inset -6px -7px 12px rgba(106,60,5,.25),inset 5px 5px 10px rgba(255,255,255,.24);transition:background .35s,box-shadow .35s,filter .35s}
+.brand-mark::before{content:"";position:absolute;z-index:1;bottom:-5px;left:10px;width:17px;height:8px;border:1px solid #d7b45d;border-radius:2px 2px 4px 4px;background:repeating-linear-gradient(0deg,#8c6b2c 0 1px,#f1d88b 1px 3px);box-shadow:0 3px 4px rgba(0,0,0,.34)}
+.brand-mark::after{content:"";position:absolute;z-index:1;bottom:2px;left:13px;width:11px;height:5px;border-radius:0 0 3px 3px;background:#c59b42;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.brand-mark span{position:absolute;left:9px;top:12px;width:7px;height:13px;border-radius:50%;background:rgba(255,255,255,.46);transform:rotate(35deg);filter:blur(.2px)}
+
+to{filter:brightness(1.18)}}
+
+.card,#arch{position:relative;border:1px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(115deg,#ff7185 0%,#f4c45e 18%,#69e3d0 38%,#a78bfa 58%,#f08bb8 78%,#ffcf70 100%) border-box}
+.card::before,#arch::before{content:"";position:absolute;inset:-4px;border:2px dotted rgba(244,178,62,.34);border-radius:19px;pointer-events:none;opacity:.8;transition:opacity .3s,filter .3s,border-color .3s}
+
+
+@keyframes garlandGlow{from{filter:drop-shadow(0 0 2px rgba(255,210,89,.5))}to{filter:drop-shadow(0 0 8px rgba(255,224,132,1))}}
+.title{flex:1;min-width:180px}
+h1{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em}
+h1{background:linear-gradient(90deg,var(--text) 55%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--border);border-radius:11px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 94%,var(--text) 6%),var(--panel));font-size:12.5px;color:var(--muted);max-width:100%}
+.pill i{width:7px;height:7px;border-radius:50%;background:#a8a29e;flex:none}
+.pill.ok{color:var(--ok)}.pill.ok i{background:var(--ok)}
+.pill.err{color:var(--err)}.pill.err i{background:var(--err)}
+.pill.busy i{background:var(--accent);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+button.pill{cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.05);transition:border-color .2s,color .2s,transform .15s,box-shadow .2s}button.pill:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border));color:var(--accent);transform:translateY(-1px);box-shadow:0 6px 16px var(--glow),inset 0 1px 0 rgba(255,255,255,.05)}button.pill:active{transform:translateY(0) scale(.97)}
+main{max-width:860px;margin:0 auto;padding:6px 20px 28px;display:grid;gap:18px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+label,.lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+input[type=password],input[type=text],select,textarea{width:100%;background:var(--code-bg);border:1px solid var(--edge);border-radius:10px;color:var(--text);padding:11px 13px;font:inherit;font-size:15px;transition:border-color .2s,box-shadow .2s}
+input,textarea{font-family:var(--mono);font-size:13.5px}
+textarea{min-height:170px;resize:vertical}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+:is(input,select,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.field{display:flex;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px;align-items:end}
+.stack{margin-top:14px}
+button{cursor:pointer;border:0;border-radius:10px;font:inherit;font-weight:500;font-size:14px;padding:10px 16px;color:var(--text);transition:border-color .2s,color .2s,background .2s,opacity .2s}
+.ghost{background:color-mix(in srgb,var(--code-bg) 72%,transparent);border:1px solid var(--edge)}
+.ghost:hover{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--code-bg))}
+.go{width:100%;font-size:15px;font-weight:700;letter-spacing:.01em;padding:15px;border-radius:12px;color:#2b0709;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 26px var(--glow),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s,opacity .2s}
+.go:hover{transform:translateY(-1px);box-shadow:0 14px 32px var(--glow),inset 0 1px 0 rgba(255,255,255,.35)}.go:active{transform:translateY(0) scale(.99);opacity:.9}
+.go:disabled{opacity:.55;cursor:wait}
+.seg{display:flex;background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;background:transparent;color:var(--muted);padding:8px 6px;font-size:13px;border-radius:8px}
+.seg button.on{background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--accent) 14%,var(--panel)));color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent),0 3px 10px var(--glow)}
+#status{min-height:22px;font-size:13.5px;color:var(--muted);text-align:center}
+#status.error{color:var(--err)}#status.ok{color:var(--ok)}
+.hidden{display:none!important}
+#result,#prof,#histCard,#lab{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:3px 10px;background:var(--code-bg)}
+.codebox{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-card)}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 6px 6px 14px;border-bottom:1px solid var(--border);color:var(--muted);font:12px var(--mono)}
+.codebar button{padding:5px 10px;font-size:12.5px}
+pre{margin:0;padding:14px 0;overflow:auto;font:13px/1.6 var(--mono);-webkit-overflow-scrolling:touch}
+#code{display:block;counter-reset:l;min-width:max-content;padding-right:16px}
+.ln{display:block;position:relative;padding-left:3.6em;min-height:1.6em}
+.ln:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ln::before{counter-increment:l;content:counter(l);position:absolute;left:0;width:2.6em;text-align:right;color:var(--ln)}
+.kw{color:var(--kw)}.typ{color:var(--typ)}.std{color:var(--std)}.fn{color:var(--fn)}.str{color:var(--str)}.num{color:var(--num)}.cmt{color:var(--cmt);font-style:italic}.pre{color:var(--pre)}
+.expl{font-size:15px;line-height:1.7}
+.expl p{margin:0 0 10px}.expl ul{margin:0 0 10px;padding-left:20px}.expl li{margin:3px 0}
+.expl code{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font:13px var(--mono)}
+.expl pre.mini{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--code-bg);margin:0 0 10px}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,.2);border-top-color:currentColor;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.st{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:11px 8px;text-align:center}
+.st b{display:block;font-size:17px;font-weight:600}.st span{font-size:11.5px;color:var(--muted)}
+.bar{height:6px;border-radius:9px;background:var(--code-bg);border:1px solid var(--border);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
+.chart{display:flex;align-items:flex-end;gap:6px;height:84px;margin-top:14px}
+.chart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:10px;color:var(--muted)}
+.chart i{display:block;min-height:2px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--accent2),var(--accent))}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.off{opacity:.4}
+.sw{width:26px;height:26px;border-radius:8px;padding:0;border:2px solid transparent}.sw.on{border-color:var(--text)}
+.h{display:block;width:100%;text-align:left;margin:6px 0 0;padding:9px 12px;font-weight:400;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi{display:flex;gap:6px;margin-top:6px}.hi .h{margin:0;width:auto;min-width:0;flex:1}.hi .x{padding:0 14px}
+.npc{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;gap:10px;align-items:center;max-width:min(320px,calc(100vw - 28px));padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);cursor:pointer;animation:slide .3s ease both}
+.npc .av{flex:none;width:38px;height:38px;display:grid;place-items:center;font-size:20px;border:2px solid;border-radius:50%;background:var(--code-bg)}
+.npc b{font-size:13px}.npc p{margin:1px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+@keyframes slide{from{opacity:0;transform:translateY(8px)}}
+.al{cursor:pointer;font-size:12px;padding:3px 10px;font-weight:400}
+.foot{max-width:860px;margin:0 auto;padding:0 20px 40px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:560px){header{padding:22px 14px 4px}main{padding:10px 12px 24px}.card{padding:16px}.grid2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+details summary{cursor:pointer;font-weight:600}details ol{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.7}
+#profBg{position:fixed;inset:0;z-index:90;background:rgba(4,10,20,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadein .3s ease both}
+#prof{position:fixed;inset:0;margin:auto;z-index:100;width:min(720px,calc(100% - 24px));height:fit-content;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;animation:pop .35s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.labgrid{display:grid;gap:18px;margin-top:6px}@media(min-width:760px){.labgrid{grid-template-columns:1fr 1fr}}
+#cOut,#sDetPre{padding:12px 14px;max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--mono)}
+.sio{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.sio{grid-template-columns:1fr}}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.985)}}
+@keyframes fadein{from{opacity:0}}
+header,main>*,#arch,.foot{animation:rise .75s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*80ms)}
+.fade,.st,.meta .chip,.al{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.stats .st:nth-child(2){animation-delay:90ms}.stats .st:nth-child(3){animation-delay:135ms}.stats .st:nth-child(4){animation-delay:180ms}.stats .st:nth-child(5){animation-delay:225ms}.stats .st:nth-child(6){animation-delay:270ms}.stats .st:nth-child(7){animation-delay:315ms}.stats .st:nth-child(8){animation-delay:360ms}.stats .st:nth-child(9){animation-delay:405ms}.meta .chip:nth-child(2){animation-delay:120ms}.meta .chip:nth-child(3){animation-delay:180ms}.meta .chip:nth-child(4){animation-delay:240ms}.meta .chip:nth-child(5){animation-delay:300ms}.meta .chip:nth-child(6){animation-delay:360ms}.meta .chip:nth-child(7){animation-delay:420ms}
+.card{transition:background .4s,border-color .4s,box-shadow .4s}
+.nav{max-width:860px;margin:8px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}.nav .pill{cursor:pointer;color:var(--text)}.nav .pill.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));box-shadow:0 4px 14px var(--glow)}
+#sDetPre{max-height:260px;margin:0;font:12.5px/1.5 var(--mono)}
+.qz{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--code-bg)}
+.qz label{display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:400;color:var(--text);cursor:pointer;font-size:14px;text-transform:none;letter-spacing:0}
+.qz input{width:auto;accent-color:var(--accent)}
+#refCode{display:block;counter-reset:l;min-width:max-content;padding-right:16px}
+.help details{margin:0 0 10px}.help details>*:not(summary){color:var(--muted);font-size:13.5px;line-height:1.7}.help ul,.help ol{margin:8px 0 0;padding-left:20px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0}
+.hint{margin:10px 0 0;color:var(--muted);font-size:12.5px}
+.hint a{color:var(--accent)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--edge);background:var(--code-bg);display:grid;place-content:center;cursor:pointer;transition:all .2s}
+input[type=checkbox]:checked{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+input[type=checkbox]:checked::before{content:"";width:10px;height:10px;background:#2b0709;clip-path:polygon(14% 44%,0 62%,42% 100%,100% 18%,82% 4%,40% 68%)}
+::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+
+/* New Year theme: aurora, winter night and soft festive lights */
+:root{
+  --bg:#061426;
+  --panel:rgba(9,27,49,.96);
+  --border:rgba(107,225,213,.34);
+  --edge:#315b78;
+  --accent:#55e3c2;
+  --accent2:#b49aff;
+  --glow:rgba(85,227,194,.24);
+}
+html,body{background:#061426}
+body::before{
+  z-index:-8;
+  background:
+    radial-gradient(ellipse 48% 38% at 12% 4%,rgba(25,220,160,.20),transparent 72%),
+    radial-gradient(ellipse 48% 42% at 86% 2%,rgba(95,115,255,.20),transparent 72%),
+    radial-gradient(ellipse 60% 35% at 52% 0%,rgba(20,190,190,.17),transparent 72%),
+    linear-gradient(180deg,#071a2b 0%,#061426 60%,#0a1730 100%);
+  background-size:150% 150%;
+  animation:aurora-drift 24s ease-in-out infinite alternate;
+}
+body::after{
+  z-index:-7;
+  opacity:.48;
+  background-image:
+    radial-gradient(2px 2px at 8% 16%,rgba(255,255,255,.85),transparent 70%),
+    radial-gradient(2px 2px at 21% 72%,rgba(255,255,255,.7),transparent 70%),
+    radial-gradient(2px 2px at 39% 34%,rgba(255,255,255,.8),transparent 70%),
+    radial-gradient(2px 2px at 57% 83%,rgba(255,255,255,.75),transparent 70%),
+    radial-gradient(2px 2px at 74% 24%,rgba(255,255,255,.8),transparent 70%),
+    radial-gradient(2px 2px at 91% 61%,rgba(255,255,255,.75),transparent 70%),
+    radial-gradient(1px 1px at 14% 48%,rgba(130,245,225,.9),transparent 70%),
+    radial-gradient(1px 1px at 83% 43%,rgba(190,170,255,.9),transparent 70%);
+  animation:snow-glimmer 7s ease-in-out infinite alternate;
+}
+.card,#arch{
+  border:1px solid transparent!important;
+  background:
+    linear-gradient(rgba(8,27,49,.97),rgba(8,27,49,.97)) padding-box,
+    linear-gradient(125deg,#ff7185 0%,#ffd36a 19%,#62e6c9 40%,#8fa8ff 62%,#d59aff 82%,#ff9fbd 100%) border-box!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.28),0 0 22px rgba(80,220,200,.08);
+}
+.card::before,#arch::before{
+  border:2px dotted rgba(116,232,215,.38);
+  background:
+    radial-gradient(circle, #fff0a6 0 2px,rgba(255,210,105,.28) 3px,transparent 6px) 0 0/52px 10px repeat-x,
+    radial-gradient(circle, #7df4dc 0 2px,rgba(90,240,210,.24) 3px,transparent 6px) 0 100%/61px 10px repeat-x,
+    radial-gradient(circle, #c6b4ff 0 2px,rgba(170,145,255,.24) 3px,transparent 6px) 0 0/10px 52px repeat-y,
+    radial-gradient(circle, #ff9eb4 0 2px,rgba(255,145,175,.22) 3px,transparent 6px) 100% 0/10px 61px repeat-y;
+  opacity:.9;
+  animation:lights-twinkle 3.8s ease-in-out infinite alternate;
+}
+.nav .pill.on{
+  color:#7df0d5;
+  border-color:rgba(95,230,205,.55);
+  background:rgba(36,120,112,.22);
+  box-shadow:0 0 18px rgba(75,220,195,.16);
+}
+button,.btn,.primary{
+  transition:transform .18s ease,box-shadow .25s ease,filter .25s ease;
+}
+button:hover,.btn:hover,.primary:hover{
+  filter:brightness(1.08);
+  box-shadow:0 0 18px rgba(90,225,205,.18);
+}
+textarea,input,select,.codebox,.editor{
+  background-color:rgba(5,17,33,.92)!important;
+  border-color:rgba(92,157,183,.45)!important;
+}
+@keyframes aurora-drift{
+  0%{background-position:0% 30%}
+  100%{background-position:100% 70%}
+}
+@keyframes snow-glimmer{0%{opacity:.28}100%{opacity:.62}}
+@keyframes lights-twinkle{0%{filter:brightness(.82)}100%{filter:brightness(1.25)}}
+@media(prefers-reduced-motion:reduce){
+  body::before,body::after,.card::before,#arch::before{animation:none!important}
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+
+/* ===== TeamoRouter: unified winter / aurora theme ===== */
+:root{
+ --bg:#071426;--panel:rgba(13,31,54,.88);--border:rgba(120,190,220,.28);
+ --edge:rgba(137,199,225,.42);--text:#eef8ff;--muted:#a9c3d8;
+ --accent:#62e6cf;--accent2:#b69cff;--code-bg:rgba(4,15,30,.82);
+ --code-card:#08172b;--glow:rgba(89,226,207,.22);
+}
+html,body{background:#061326;color:var(--text)}
+body{position:relative;isolation:isolate;overflow-x:hidden}
+body::before{
+ content:"";position:fixed;inset:-15%;z-index:-2;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 15% 18%,rgba(35,210,157,.25),transparent 36%),
+ radial-gradient(ellipse at 75% 8%,rgba(90,117,255,.25),transparent 38%),
+ radial-gradient(ellipse at 55% 55%,rgba(159,78,220,.18),transparent 42%),
+ linear-gradient(145deg,#061326 5%,#0a1d36 48%,#08152b 100%);
+ background-size:150% 150%;animation:auroraDrift 22s ease-in-out infinite alternate;
+}
+body::after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+ background-image:radial-gradient(2px 2px at 12% 22%,#e9fbff 50%,transparent 70%),
+ radial-gradient(1.5px 1.5px at 32% 68%,#d9faff 50%,transparent 70%),
+ radial-gradient(2px 2px at 74% 35%,#e8e3ff 50%,transparent 70%),
+ radial-gradient(1.5px 1.5px at 91% 78%,#d9faff 50%,transparent 70%);
+ background-size:320px 260px;animation:twinkle 7s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift{0%{transform:translate3d(-2%,0,0) scale(1)}100%{transform:translate3d(2%,1%,0) scale(1.08)}}
+@keyframes twinkle{from{opacity:.25}to{opacity:.65}}
+#fx{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important;pointer-events:none!important}
+header,nav,main,.npc,#profBg{position:relative;z-index:1}
+header{padding-top:20px}
+.card{position:relative;background:linear-gradient(145deg,rgba(16,40,67,.91),rgba(8,25,46,.92));border:1px solid rgba(111,218,211,.3);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.045);backdrop-filter:blur(14px)}
+.card::before,#arch::before{display:none!important;content:none!important}
+.card,#arch{outline:none}
+.ornament-logo{overflow:visible;border-radius:50%;width:43px;height:43px;flex:none;position:relative;
+ background:radial-gradient(circle at 31% 23%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,.35) 11%,transparent 22%),
+ radial-gradient(circle at 38% 34%,#ff8b9c 0%,#d82f64 42%,#741c56 78%,#321b52 100%);
+ border:1px solid rgba(255,224,237,.82);box-shadow:inset -7px -8px 13px rgba(22,5,36,.38),inset 4px 4px 9px rgba(255,255,255,.28),0 0 22px rgba(245,89,156,.25);
+}
+.ornament-cap{position:absolute;top:-5px;left:14px;width:14px;height:8px;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#b68a42,#ffe5a0,#9d6d2d);border:1px solid #ffe6a9;box-shadow:0 1px 3px #020b18}
+.ornament-shine{position:absolute;left:9px;top:9px;width:7px;height:15px;border-radius:50%;transform:rotate(28deg);background:rgba(255,255,255,.55);filter:blur(.3px)}
+.ornament-star{position:absolute;inset:0;display:grid;place-items:center;color:#ffe8b5;font-size:17px;text-shadow:0 0 8px rgba(255,244,205,.9),0 1px 3px #6c1744}
+.title h1{background:linear-gradient(90deg,#efffff,#9af5e2 48%,#c7b6ff);-webkit-background-clip:text;background-clip:text}
+.pill{background:rgba(12,31,54,.78);border-color:rgba(125,196,219,.3);backdrop-filter:blur(8px)}
+button{border-radius:12px;font-weight:600;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}
+button:focus-visible{outline:2px solid #8af3e2;outline-offset:3px}
+button:not(:disabled):hover{transform:translateY(-1px)}
+button:active{transform:translateY(1px) scale(.985)}
+.ghost{background:linear-gradient(135deg,rgba(31,73,99,.72),rgba(31,45,87,.72));border:1px solid rgba(112,210,208,.35);color:#e5fbff;box-shadow:0 5px 14px rgba(0,0,0,.16)}
+.ghost:hover{border-color:#83eadb;color:#b8fff0;background:linear-gradient(135deg,rgba(34,104,110,.8),rgba(55,63,120,.8))}
+.go{color:#052b34;background:linear-gradient(120deg,#78f0d5,#9edcff 52%,#c8b5ff);box-shadow:0 9px 25px rgba(93,220,205,.22),inset 0 1px rgba(255,255,255,.7)}
+input[type=password],input[type=text],select,textarea{
+ background:rgba(3,16,32,.78);border:1px solid rgba(118,192,218,.36);border-radius:12px;color:#effbff;
+ box-shadow:inset 0 2px 8px rgba(0,0,0,.16);transition:border-color .2s,box-shadow .2s,background .2s;
+}
+:is(input,select,textarea):focus{border-color:#76ebd8;box-shadow:0 0 0 3px rgba(94,225,205,.16),inset 0 2px 8px rgba(0,0,0,.12)}
+.chip{background:rgba(6,22,42,.78);border-color:rgba(124,195,218,.25)}
+#cStatus:empty{display:none}
+#cStatus:not(:empty){margin-top:12px;padding:8px 11px;border-radius:10px;background:rgba(5,19,35,.68);border:1px solid rgba(113,193,209,.2)}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* The sample input/output controls are removed from the visible interface. */
+.stack.sio{display:none!important}
+
+
+/* Glossy rounded control shape; restore the cool aurora palette */
+button{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid rgba(129,218,224,.62)!important;
+ border-radius:18px!important;
+ color:#efffff!important;
+ background:linear-gradient(180deg,rgba(224,255,255,.22) 0%,rgba(67,151,164,.18) 13%,rgba(18,65,91,.94) 52%,rgba(8,30,57,.98) 100%)!important;
+ box-shadow:inset 0 2px 2px rgba(255,255,255,.24),inset 0 -3px 6px rgba(0,0,0,.28),0 5px 13px rgba(0,0,0,.22)!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.45);
+ padding-left:38px!important;
+}
+button::before{
+ content:"";position:absolute;z-index:-1;left:7px;top:50%;transform:translateY(-50%);
+ width:23px;height:23px;border-radius:50%;
+ background:radial-gradient(circle at 34% 27%,rgba(255,255,255,.9),rgba(133,235,222,.5) 22%,rgba(29,130,142,.88) 56%,rgba(7,39,63,.98) 100%);
+ border:1px solid rgba(166,255,241,.68);
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.35),inset 0 -3px 4px rgba(0,0,0,.38),0 1px 4px rgba(0,0,0,.35);
+}
+button:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:active{filter:brightness(.96);transform:translateY(1px)}
+button:disabled{opacity:.58}
+button.go{
+ color:#062d36!important;
+ background:linear-gradient(180deg,#d9fff7 0%,#8cebdc 18%,#43bdbb 55%,#287e9e 100%)!important;
+ border-color:rgba(166,255,235,.85)!important;
+}
+button.go::before{
+ background:radial-gradient(circle at 34% 27%,#ffffff,#b7fff0 24%,#47c9b9 58%,#17647c 100%);
+}
+input[type=password],input[type=text],select,textarea{
+ border:1px solid rgba(119,203,220,.48)!important;
+ border-radius:17px!important;
+ color:#effbff!important;
+ background:linear-gradient(180deg,rgba(191,238,244,.12),rgba(8,36,60,.76) 34%,rgba(4,20,39,.92))!important;
+ box-shadow:inset 0 3px 8px rgba(0,12,28,.35),inset 0 1px 1px rgba(255,255,255,.12),0 2px 7px rgba(0,0,0,.18)!important;
+}
+:is(input,select,textarea):focus{
+ border-color:#8af3e2!important;
+ box-shadow:0 0 0 3px rgba(94,225,205,.16),inset 0 3px 8px rgba(0,12,28,.3)!important;
+}
+textarea::placeholder,input::placeholder{color:#a9c3d8}
+
+/* Minimal AI connection indicator */
+.connection-indicator{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:14px;height:14px;flex:0 0 14px;margin:0 5px;
+  border-radius:50%;background:transparent;
+}
+.connection-indicator i{
+  display:block;width:9px;height:9px;border-radius:50%;
+  background:#929aa5;box-shadow:0 0 0 3px rgba(146,154,165,.13);
+  transition:background .2s ease,box-shadow .2s ease;
+}
+.connection-indicator.is-connected i{
+  background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.16),0 0 10px rgba(53,208,127,.42);
+}
+.connection-indicator.is-disconnected i{
+  background:#929aa5;box-shadow:0 0 0 3px rgba(146,154,165,.13);
+}
+
+</style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header>
+  <div class="logo brand-mark ornament-logo" role="img" aria-label="Новогодний шар">
+    <span class="ornament-cap" aria-hidden="true"></span><span class="ornament-shine" aria-hidden="true"></span><span class="ornament-star" aria-hidden="true">✦</span>
+  </div>
+  <div class="title"><h1>Решатель C++</h1><p>Условие задачи → решение на C++ с объяснением · <span id="ny"></span></p></div>
+  <span id="conn" class="connection-indicator" role="status" aria-label="ИИ не подключён" title="ИИ не подключён"><i></i></span>
+</header>
+
+<nav class="nav" id="nav" aria-label="Страницы"><button type="button" class="pill on" data-p="solve">🧠 Решатель</button><button type="button" class="pill" data-p="comp">⚙️ Компилятор</button></nav>
+<main id="pageSolve">
+  <section class="card hidden" id="prof" role="dialog" aria-modal="true" aria-label="Профиль">
+    <div class="codebar" style="border:0;padding:0 0 12px;gap:10px;flex-wrap:nowrap"><div class="seg" id="profTabs" style="flex:1;max-width:360px"><button type="button" class="on" data-t="stats">Профиль</button><button type="button" data-t="hist">История <span id="histCount"></span></button></div><button type="button" class="ghost" id="profX" aria-label="Закрыть">✕</button></div>
+    <div id="tabStats">
+    <div class="field" style="align-items:center">
+      <div class="logo" id="ava" style="flex:none">V</div>
+      <input type="text" id="pName" maxlength="24" placeholder="Ваше имя" autocomplete="off">
+      <input type="text" id="pLim" inputmode="numeric" style="max-width:110px" title="Дневной лимит токенов" autocomplete="off">
+    </div>
+    <p class="hint" id="lvl"></p>
+    <div class="row" id="themes" style="margin:0 0 4px"></div>
+    <div class="stats" id="stats"></div>
+    <div class="bar"><i id="barI"></i></div>
+    <p class="hint" id="barT"></p>
+    <div class="chart" id="chart"></div>
+    <div class="meta" id="badges" style="margin:14px 0 0"></div>
+    <span class="lbl" style="margin-top:16px">Союзники</span><div class="meta" id="allies"></div>
+    <div class="row"><button type="button" class="ghost" id="pExp">Экспорт</button><button type="button" class="ghost" id="pImp">Импорт</button><button type="button" class="ghost" id="pRst">Сбросить</button><input type="file" id="pFile" accept=".json" class="hidden"></div>
+    </div>
+    <div id="tabHist" class="hidden">
+      <div class="codebar" style="border:0;padding:0 0 6px"><span class="lbl" style="margin:0">История · повтор бесплатный</span><button type="button" class="ghost" id="histClr">Очистить</button></div>
+      <input type="text" id="hq" placeholder="Поиск по истории…" autocomplete="off" style="margin-bottom:6px">
+      <div id="hist"></div>
+    </div>
+  </section>
+
+<section class="card" aria-label="Условие задачи">
+    <label for="task">Условие задачи</label>
+    <textarea id="task" placeholder="Пример: дан массив из n целых чисел, найдите максимальную сумму подмассива без двух соседних элементов..."></textarea>
+    <p class="hint" id="cnt"></p>
+
+    <div class="stack"><span class="lbl">Режим</span>
+      <div class="seg" id="mode"><button type="button" data-v="full" class="on">Решение</button><button type="button" data-v="code">Только код</button><button type="button" data-v="fast">Оптимально</button></div></div>
+    <div class="stack sio"><div><label for="sampleIn">Пример ввода</label><textarea id="sampleIn" spellcheck="false" style="min-height:90px"></textarea></div><div><label for="sampleOut">Пример вывода</label><textarea id="sampleOut" spellcheck="false" style="min-height:90px"></textarea></div></div>
+  </section>
+
+  <button type="button" class="go" id="solve">Решить задачу</button>
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <section class="card hidden" id="result" aria-label="Решение">
+    <div class="meta" id="meta"></div>
+    <div class="codebox">
+      <div class="codebar"><span>main.cpp</span><button type="button" class="ghost hidden" id="undo" aria-hidden="true" tabindex="-1">↩️ Прошлая версия</button></div>
+      <pre><code id="code" tabindex="0"></code></pre>
+      <textarea id="edit" class="hidden" spellcheck="false" autocapitalize="off" autocorrect="off" style="display:block;border:0;border-radius:0;min-height:280px;line-height:1.6;white-space:pre;overflow:auto;tab-size:4"></textarea>
+    </div>
+    <div style="margin-top:18px"><span class="lbl" id="explLbl">Объяснение</span><div class="expl" id="expl"></div></div>
+    <div class="row" id="refine"><button type="button" class="ghost" data-q="Оптимизируй решение по скорости и памяти, верни полный код.">⚡ Оптимизировать</button><button type="button" class="ghost" data-q="Найди возможные баги и граничные случаи, исправь и верни полный код.">🐞 Найти баги</button><button type="button" class="ghost" data-q="Добавь краткие комментарии к коду, верни полный код.">💬 Комментарии</button><button type="button" class="ghost" data-q="Объясни решение подробнее по шагам, затем верни тот же код.">📖 Подробнее</button></div>
+    <p class="hint hidden" id="sampleRes" style="font-weight:600"></p>
+    <div class="row"><button type="button" class="ghost hidden" id="fixBtn">🛠 Починить через ИИ</button></div>
+  </section>
+  <section class="card hidden" id="tests" aria-label="Тесты">
+    <span class="lbl">Тесты от ИИ: ввод → ожидаемый вывод</span>
+    <p class="hint" style="margin:0 0 10px">Один запрос к ИИ: он придумывает тесты для вашей задачи (граничные и особые случаи) и считает ожидаемый вывод. Решение прогоняется на них через онлайн-компилятор.</p>
+    <div class="row" style="margin-top:0;align-items:center"><label for="sN" style="margin:0">тестов</label><input type="text" id="sN" inputmode="numeric" value="6" style="width:70px" autocomplete="off"><button type="button" class="ghost" id="sGen">🧠 Сгенерировать тесты (ИИ)</button><button type="button" class="ghost" id="sRun">▶ Прогнать на моём решении</button><button type="button" class="ghost" id="sClr">Очистить</button><button type="button" class="ghost" id="repBtn">📄 Отчёт (.md)</button></div>
+    <p class="hint" id="sSum"></p><div id="sList"></div>
+    <div id="sDetail" class="hidden" style="margin-top:10px"><div class="codebox"><pre id="sDetPre"></pre></div><div class="row"><button type="button" class="ghost" id="sOpen">⚙️ Открыть в компиляторе</button></div></div>
+    <p class="hint" id="tStatus"></p>
+  </section>
+  </main>
+<main id="pageComp" class="hidden">
+  <section class="card" aria-label="Компилятор">
+    <span class="lbl">Компилятор C++ · GCC -O2, C++17</span>
+    <div class="labgrid">
+      <div>
+        <label for="cCode">Код программы</label>
+        <textarea id="cCode" spellcheck="false" autocapitalize="off" placeholder="Вставьте сюда код на C++…" style="min-height:340px"></textarea>
+        
+      </div>
+      <div>
+        <label for="cIn">Входные данные (stdin) — ваши</label>
+        <textarea id="cIn" spellcheck="false" placeholder="Введите входные данные для программы…" style="min-height:120px"></textarea>
+        <div class="row"><span class="chip">GCC 14.1.0</span></div>
+        <div class="row"><button type="button" class="ghost" id="cRun">▶ Скомпилировать и запустить</button></div>
+        <div class="meta" id="cMeta" style="margin:12px 0 8px"></div>
+        <div class="codebox"><pre id="cOut">Здесь появится результат: код вставляется слева, входные данные справа.</pre></div>
+        <p class="hint" id="cStatus" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="profBg" class="hidden" aria-hidden="true"></div>
+<aside class="npc hidden" id="npc" role="status"><div class="av" id="npcAv"></div><div><b id="npcN"></b><p id="npcT"></p></div></aside>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let MODEL = "gpt-5.4-mini"; // можно сменить на любую модель из https://teamorouter.com/models
+// Адрес прокси (Cloudflare Worker). Пусто — тот же сайт (локальный node server.js).
+// ВНИМАНИЕ: ключ в этом файле виден любому, кто откроет сайт.
+const GROQ_KEY = ""; // ключ теперь хранится только в прокси (Cloudflare Worker)
+const PROXY = "https://codesolver-proxy.m0ter.workers.dev"; // теперь нужен только для онлайн-компилятора (wandbox/godbolt)
+// ИИ: TeamoRouter (OpenAI-совместимый формат). ВНИМАНИЕ: ключ в этом файле виден любому посетителю сайта.
+// Пустой API_KEY — вернуться к схеме «ключ в прокси» (PROXY + "/ai").
+const API_BASE = "https://api.teamorouter.com/v1";
+const API_KEY = "sk-teamo-ec934626adec5359a4005fc3c2d47532c9c82d8fed56c4b8";
+const GROQ_URL = API_KEY ? API_BASE : PROXY + "/ai";
+const AUTH = API_KEY ? { Authorization: "Bearer " + API_KEY } : { "X-Client": "cs" };
+const PV = { groq: { n: "TeamoRouter" } };
+let prov = "groq";
+const dflt = () => MODEL;
+const PREFERRED = ["gpt-5.4-mini", "deepseek-flash", "gemini-3.5-flash", "gpt-5.5"];
+const NON_CHAT = /whisper|tts|guard|safeguard|orpheus|embed|playai|compound|moderation/i;
+const BAD_RULE = " ПРОВЕРКА ВХОДА: если условие — случайный набор символов, логически противоречиво или невыполнимо (например «площадь квадратного круга», «наибольшее простое число» без верхней границы) либо это вообще не задача по программированию — код не пиши, голос персонажа не используй и ответь вместо всего этого ровно одной строкой: НЕКОРРЕКТНО: <причина по-русски, одно предложение>. Для корректной задачи эту проверку не упоминай. ФОРМАТ: для корректной задачи ответ ВСЕГДА содержит полное решение в блоке ```cpp ```; никогда не отвечай приветствием, вопросом или обычным текстом без кода (на «привет» и подобное отвечай строкой НЕКОРРЕКТНО).";
+const SYSTEM_PROMPT =
+  "Эксперт по олимпиадному C++. Ответ строго: 1) объяснение по-русски, 2-4 предложения + асимптотика; " +
+  "2) один компактный код в ```cpp ``` (C++17, stdin/stdout, без лишних комментариев). Вывод — строго в формате примера вывода: целые числа печатай целыми (никаких .0, fixed, setprecision), дробные — с тем же числом знаков, что в примере. Больше ничего." + BAD_RULE;
+// Лимит ответа зависит от глубины размышления (модель тратит токены на рассуждение).
+const MAX_TOK = { low: 1200, medium: 2500, high: 5000 };
+const MODES = {
+  full: { p: SYSTEM_PROMPT, k: 1 },
+  code: { p: "Эксперт по олимпиадному C++. Ответь ТОЛЬКО одним компактным кодом в ```cpp ``` (C++17, stdin/stdout). Вывод строго как в примере: целые числа печатай целыми (без .0, fixed, setprecision). Без текста." + BAD_RULE, k: .6 },
+  fast: { p: SYSTEM_PROMPT + " Приоритет: лучшая асимптотика и граничные случаи.", k: 1 }
+};
+
+let models = [];
+let effort = "medium";
+let editing = false, current = "", mode = "full", spent = 0;
+
+/* ---------- Утилиты ---------- */
+const escapeHtml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const rank = (id) => { const i = PREFERRED.indexOf(id); return i < 0 ? 99 : i; };
+const isOss = (m) => /^gpt-/.test(m || MODEL); // модели с параметром reasoning_effort
+
+function setStatus(text, cls) { const el = $("status"); el.textContent = text; el.className = cls || ""; }
+function setConn(cls, text) {
+  const indicator = $("conn");
+  const connected = cls === "ok";
+  indicator.className = "connection-indicator " + (connected ? "is-connected" : "is-disconnected");
+  indicator.title = text || (connected ? "ИИ подключён" : "ИИ не подключён");
+  indicator.setAttribute("aria-label", indicator.title);
+}
+const keyOk = () => true;
+const getKey = () => "server";
+
+function store(fn) { try { return fn(); } catch (e) { return null; } }
+
+/* ---------- Разбор ответа ---------- */
+function clean(t) {
+  t = t.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/\r\n/g, "\n");
+  // Разворачиваем \n только если весь ответ пришёл одной строкой (иначе сломаем "\n" внутри кода).
+  if (!t.includes("\n") && t.includes("\\n")) t = t.replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+  return t.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function parseAnswer(raw) {
+  const text = clean(raw);
+  const blocks = [...text.matchAll(/```[\w+#-]*\n?([\s\S]*?)(?:```|$)/g)];
+  if (!blocks.length) return { code: text, expl: "" };
+  const main = blocks.reduce((a, b) => (b[1].length > a[1].length ? b : a));
+  return { code: main[1].trim(), expl: text.replace(main[0], "").replace(/\n{3,}/g, "\n\n").trim() };
+}
+
+/* ---------- Подсветка C++ (один проход по токенам) ---------- */
+const KW = new Set("if else for while do switch case default break continue return goto const constexpr static inline struct class enum union namespace using template typename public private protected virtual override new delete this nullptr true false try catch throw operator sizeof typedef".split(" "));
+const TY = new Set("int long short char bool float double void auto unsigned signed size_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t string vector map set multiset multimap unordered_map unordered_set pair tuple queue stack deque priority_queue array bitset list ll".split(" "));
+const STD = new Set(["std", "cin", "cout", "cerr", "endl"]);
+
+function highlightCpp(code) {
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^[ \t]*#[^\n]*)|(\b0[xX][\da-fA-F']+[uUlL]*|\b\d[\d']*(?:\.\d+)?(?:[eE][+-]?\d+)?[fFuUlL]*)|([A-Za-z_]\w*)/gm;
+  const wrap = (c, t) => escapeHtml(t).split("\n").map((s) => `<span class="${c}">${s}</span>`).join("\n");
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += escapeHtml(code.slice(last, m.index));
+    let c = null;
+    if (m[1]) c = "cmt"; else if (m[2]) c = "str"; else if (m[3]) c = "pre"; else if (m[4]) c = "num";
+    else { const w = m[5]; c = KW.has(w) ? "kw" : TY.has(w) ? "typ" : STD.has(w) ? "std" : code[re.lastIndex] === "(" ? "fn" : null; }
+    out += c ? wrap(c, m[0]) : escapeHtml(m[0]);
+    last = re.lastIndex;
+  }
+  out += escapeHtml(code.slice(last));
+  return out.split("\n").map((l) => `<span class="ln">${l || " "}</span>`).join("");
+}
+
+/* ---------- Мини-markdown для объяснения ---------- */
+function inline(p) {
+  const esc = escapeHtml(p.replace(/^#{1,6}\s*(.+)$/gm, "**$1**"))
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  let html = "", list = false;
+  for (const raw of esc.split("\n")) {
+    const l = raw.trim(), li = l.match(/^(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (li) { if (!list) { html += "<ul>"; list = true; } html += `<li>${li[1]}</li>`; }
+    else { if (list) { html += "</ul>"; list = false; } if (l) html += `<p>${l}</p>`; }
+  }
+  return html + (list ? "</ul>" : "");
+}
+function renderMd(t) {
+  return t.split(/```[\w+#-]*\n?([\s\S]*?)```/).map((p, i) => i % 2 ? `<pre class="mini">${escapeHtml(p.trim())}</pre>` : inline(p)).join("");
+}
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((ok, no) => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); } finally { ta.remove(); }
+  });
+}
+
+/* ---------- Модели: автоопределение ---------- */
+function chosen() { return MODEL; }
+
+function updateEffort() { effort = "medium"; }
+
+async function detect(silent) {
+  setConn("busy", "Проверяю сервер…");
+  try {
+    const r = await fetch(GROQ_URL + "/models", { headers: AUTH }); if (!r.ok) throw new Error("no");
+    let ids = []; try { const j = await r.json(); ids = (j.data || []).map((x) => x.id); } catch (e) {}
+    if (ids.length) { models = PREFERRED.filter((m) => ids.includes(m)); if (!ids.includes(MODEL) && models[0]) MODEL = models[0]; }
+    setConn("ok", "TeamoRouter · " + MODEL);
+  } catch (e) {
+    setConn("err", "ИИ недоступен");
+    if (!silent) setStatus("TeamoRouter недоступен: проверьте интернет, ключ и блокировщик рекламы.", "error");
+  }
+  updateEffort();
+}
+
+/* ---------- Запрос к ИИ (TeamoRouter) ---------- */
+function friendly(res, j) {
+  const msg = (j && j.error && j.error.message) || "";
+  const s = res.status;
+  if (s === 401) return "Ключ TeamoRouter недействителен (401): владельцу сайта нужно обновить ключ в index.html.";
+  if (s === 402) return "На балансе TeamoRouter не хватает средств (402): владельцу сайта нужно пополнить баланс.";
+  if (s === 403) return "Доступ запрещён (возможна блокировка региона или ключа). " + msg;
+  if (s === 413) return "Слишком длинное условие — сократите текст.";
+  if (s === 429) { const w = res.headers.get("retry-after"); return "Лимит запросов " + PV[prov].n + (w ? `, подождите ${w} с.` : ". Подождите немного."); }
+  if (s >= 500) return PV[prov].n + " временно недоступен — повторите через минуту.";
+  return msg.slice(0, 260) || "Ошибка HTTP " + s;
+}
+const isModelErr = (e) => (e.status === 404 || e.status === 400) && /model|decommission|not.?found|does not exist/i.test((e.code || "") + " " + e.message);
+
+async function llm(model, messages, maxTok, temp, eff) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+  const post = (body) => fetch(GROQ_URL + "/chat/completions", { method: "POST", signal: ctl.signal, headers: Object.assign({ "Content-Type": "application/json" }, AUTH), body: JSON.stringify(body) });
+  try {
+    const body = { model, messages, max_tokens: maxTok, temperature: temp };
+    if (isOss(model)) body.reasoning_effort = eff || effort;
+    let res = await post(body);
+    if (res.status === 400) { // некоторые модели не принимают часть параметров — повторяем в упрощённом виде
+      let j0 = null; try { j0 = await res.clone().json(); } catch (e) {}
+      const m = ((j0 && j0.error && j0.error.message) || "") + " " + ((j0 && j0.error && j0.error.code) || "");
+      if (/max_tokens|max_completion_tokens|temperature|reasoning|unsupported|not supported/i.test(m) && !/model_not_available/i.test(m)) {
+        delete body.temperature; delete body.reasoning_effort;
+        if (/max_completion_tokens/i.test(m)) { body.max_completion_tokens = body.max_tokens; delete body.max_tokens; }
+        res = await post(body);
+      }
+    }
+    if (!res.ok) { let j = null; try { j = await res.json(); } catch (e) {} throw Object.assign(new Error(friendly(res, j)), { status: res.status, code: j && j.error && j.error.code }); }
+    return await res.json();
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("Таймаут: ИИ не ответил за 90 секунд.");
+    if (e instanceof TypeError) throw new Error("Нет связи с TeamoRouter. Проверьте интернет и блокировщик рекламы (если в консоли ошибка CORS — запросы нужно пустить через прокси).");
+    throw e;
+  } finally { clearTimeout(to); }
+}
+async function chat(model, key, task, extra = []) {
+  const mt = Math.round((isOss(model) ? MAX_TOK.medium : 2500) * (extra.length ? 1 : MODES[mode].k));
+  return llm(model, [{ role: "system", content: (extra.length ? SYSTEM_PROMPT : MODES[mode].p) }, { role: "user", content: task }, ...extra], mt, 0.2);
+}
+
+const D = () => new Date().toISOString().slice(0, 10);
+const DEF = () => ({ name: "V", limit: 20000, solved: 0, hits: 0, prompt: 0, comp: 0, saved: 0, ms: 0, days: {}, modes: {}, theme: 0, fs: 13 });
+let P = Object.assign(DEF(), store(() => JSON.parse(localStorage.getItem("cs_prof"))) || {});
+const f = (n) => (n >= 1e4 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n)));
+const today = () => P.days[D()] || 0;
+const THEMES = [["#0d9488", "#38bdf8"], ["#2563eb", "#22d3ee"], ["#059669", "#a3e635"], ["#e0679f", "#f4b9d4"], ["#e8a43c", "#f7d9a0"]];
+const streak = () => { let n = 0; for (let i = 0; i < 365; i++) { if (P.days[new Date(Date.now() - i * 864e5).toISOString().slice(0, 10)]) n++; else if (i) break; } return n; };
+const EX = ["Дан массив из n чисел. Найдите наибольшую сумму непрерывного подотрезка. n ≤ 2·10^5.",
+  "Дана строка s. Найдите длину наибольшей подстроки без повторяющихся символов.",
+  "Граф из n вершин и m рёбер с неотрицательными весами. Найдите кратчайшие расстояния от вершины 1 до всех остальных.",
+  "Сколькими способами можно разменять сумму N монетами номиналов a1..ak? Ответ по модулю 1e9+7."];
+const LV = [[0, "Бродяга"], [3, "Нетраннер"], [10, "Соло"], [25, "Фиксер"], [60, "Корпорат"], [150, "Легенда Найт-Сити"]];
+const CH = {
+  jackie: { n: "Джеки Уэллс", e: "💪", c: "#ff2b5c", at: 0, u: "Cyberpunk 2077", v: "эмоциональный и тёплый, зовёт собеседника «V» и «амиго», иногда вставляет испанские слова.",
+    ok: ["Вот это дело, V! Чисто, как у лучшего рипера.", "Огонь, амиго! Решение что надо."],
+    err: ["Эй, бывает. Давай ещё разок, амиго.", "Спокойно, V. Проверь ключ и повтори."],
+    tip: ["Не гони, V: прочитай условие дважды.", "Хороший план — половина дела, амиго."] },
+  judy: { n: "Джуди Альварес", e: "💙", c: "#00f0ff", at: 3, u: "Cyberpunk 2077", v: "спокойная девушка-технарь, говорит про нейросети и брейнданс, чуть саркастична.",
+    ok: ["Красиво собрано. Хоть сейчас в брейнданс.", "Чистый код. Мне нравится."],
+    err: ["Сбой связи. Проверь интернет и ключ, потом повтори.", "Сигнал пропал. Попробуем снова."],
+    tip: ["Следи за граничными случаями: n = 1, пустой ввод.", "Проверь тесты до отправки — потом дороже."] },
+  slark: { n: "Сларк", e: "🐟", c: "#2dd4bf", at: 5, u: "Dota 2", v: "хитрый мурлок-вор, говорит коротко, про тени, кражу и скрытность, иногда хихикает.",
+    ok: ["Сларк тихо украл баги. Никто не заметил.", "Тень в коде — и ошибок нет."],
+    err: ["Сларка заметили… Вернёмся из тени и повторим.", "Сбой. Отступаем и пробуем снова."],
+    tip: ["Действуй тихо: меньше токенов — меньше следов.", "Укради лишние строки, оставь суть."] },
+  panam: { n: "Панам Палмер", e: "🏜️", c: "#fcee0a", at: 10, u: "Cyberpunk 2077", v: "резкая и прямая кочевница, говорит про дорогу, семью и пустоши.",
+    ok: ["Крепкое решение. Едем дальше.", "Сработало — как надо, без лишнего груза."],
+    err: ["Дорога перекрыта. Проверь лимиты и повтори.", "Не вышло. Соберись и ещё раз."],
+    tip: ["Лишние токены — как лишний груз в пустошах. Режь.", "Режим «Только код» экономит топливо."] },
+  jesse: { n: "Джесси Пинкман", e: "🧪", c: "#38bdf8", at: 15, u: "Breaking Bad", v: "много «йо», «чувак» и «наука!», эмоциональный, на «ты».",
+    ok: ["Йо, чувак, это чистая работа! Почти 99% чистоты.", "Йо, наука рулит! Код — огонь."],
+    err: ["Чувак, полный косяк. Давай попробуем ещё раз.", "Йо, всё накрылось. Проверь ключ и повторим."],
+    tip: ["Чувак, не лезь в код без тестов.", "Главное — чистота: проверь граничные случаи."] },
+  heisenberg: { n: "Хайзенберг", e: "🎩", c: "#a3a3a3", at: 20, u: "Breaking Bad", v: "холодный надменный химик, говорит о чистоте, точности и контроле, спокойно-угрожающий.",
+    ok: ["Это не удача, а химия. Код безупречен.", "Чистота превыше всего. Решение чистое."],
+    err: ["Ошибка в расчётах. Пересчитай и повтори.", "Неприемлемо. Проверь ключ и запусти заново."],
+    tip: ["Точность — всё. Проверь граничные случаи.", "Никогда не оставляй код без проверки."] },
+  delamain: { n: "Деламейн", e: "🚕", c: "#39ff14", at: 25, u: "Cyberpunk 2077", v: "вежливый ИИ-таксист, формальный стиль, предлагает «оценить поездку».",
+    ok: ["Поездка завершена безупречно. Оцените сервис.", "Пункт назначения достигнут. Благодарю."],
+    err: ["Приношу извинения: маршрут временно недоступен.", "Возникла непредвиденная задержка."],
+    tip: ["Рекомендую сначала проверить асимптотику.", "Кэш истории — самый экономный маршрут."] },
+  arthas: { n: "Артас", e: "⚔️", c: "#a5b4fc", at: 40, u: "Warcraft / Dota 2", v: "пафосный принц Лордерона, говорит о долге, свете и тьме, королевским слогом.",
+    ok: ["Победа за тобой. Решение достойно короля.", "Холодный расчёт. Код безупречен."],
+    err: ["Поражение… но король не отступает. Ещё раз.", "Тьма сгустилась. Проверь ключ и повтори."],
+    tip: ["Цена силы — токены. Трать их с умом.", "Даже король проверяет граничные случаи."] },
+  johnny: { n: "Джонни Сильверхенд", e: "🎸", c: "#ff9a3c", at: 60, u: "Cyberpunk 2077", v: "циничный рокер-бунтарь, сарказм, зовёт собеседника «корпо», без жёсткого мата.",
+    ok: ["Неплохо, корпо-кодер. Почти не стыдно.", "Ладно, это было круто. Не зазнавайся."],
+    err: ["Ха. Даже ИИ иногда лажает. Давай заново.", "Система сдохла. Бывает."],
+    tip: ["Не доверяй чужому коду. Особенно моему.", "Если что-то работает — не трогай."] },
+  axe: { n: "Акс", e: "🪓", c: "#ef4444", at: 4, u: "Dota 2", v: "громогласный прямолинейный воин, говорит коротко и воинственно, рубит сплеча и считает ошибки врагами.",
+    ok: ["Победа! Баги порублены в куски.", "Вот это удар! Код — в самое сердце."],
+    err: ["Промах! Бьём ещё раз.", "Враг силён. Проверь ключ и в атаку снова."],
+    tip: ["Бей по главному: оптимизируй самое узкое место.", "Не пори горячку — сначала разведка условия."] },
+  saul: { n: "Сол Гудман", e: "⚖️", c: "#f59e0b", at: 8, u: "Breaking Bad", v: "болтливый пронырливый адвокат, говорит быстро и с юмором, как в рекламе, называет собеседника «клиент».",
+    ok: ["Клиент, дело выиграно! Звоните Солу, когда нужен чистый код.", "Всё законно, никаких улик — и ни одного бага."],
+    err: ["Небольшая юридическая неувязка. Устраним и повторим.", "Клиент, без паники: ошибка — это просто спорный пункт."],
+    tip: ["Всегда читай мелкий шрифт — то есть условие задачи.", "Хороший адвокат проверяет граничные случаи заранее."] },
+  pudge: { n: "Пудж", e: "🍖", c: "#84cc16", at: 12, u: "Dota 2", v: "кровожадный мясник с крюком, грубоватый юморист, любит свежее мясо, шутит про разделку и крюки, без мата.",
+    ok: ["Свежее мясо! Решение отличное, хе-хе.", "Хороший улов. Баги разделаны."],
+    err: ["Крюк промахнулся. Закидываем снова.", "Мясо протухло. Проверь ключ и повтори."],
+    tip: ["Бей наверняка: сначала проверь граничные случаи.", "Хороший крюк точен. Хороший код тоже."] },
+  thrall: { n: "Тралл", e: "🌩️", c: "#c2410c", at: 18, u: "Warcraft", v: "мудрый вождь орков и шаман, говорит с достоинством о духах стихий, чести и Орде.",
+    ok: ["Духи довольны. Решение достойно Орды.", "Честная работа, воин. Для Орды!"],
+    err: ["Стихии неспокойны. Повторим обряд.", "Нет победы без неудач. Проверь ключ и вперёд."],
+    tip: ["Сила — в ясности цели. Читай условие внимательно.", "Береги токены, как воду в пустыне."] },
+  hank: { n: "Хэнк Шрейдер", e: "🔍", c: "#10b981", at: 22, u: "Breaking Bad", v: "громкий добродушный агент DEA, шутит, любит минералы, называет собеседника «приятель» и расследует баги как дела.",
+    ok: ["Попался, баг! Отличная работа, приятель.", "Дело закрыто! Код чистый, как отчёт агента."],
+    err: ["Улики не сходятся. Проверь ключ и пробуем снова.", "Ничего, приятель, и не такие дела раскрывали."],
+    tip: ["Дело решают мелочи — проверь граничные случаи.", "Следуй за уликами: смотри на вывод программы."] },
+  invoker: { n: "Инвокер", e: "🔮", c: "#a78bfa", at: 30, u: "Dota 2", v: "всезнающий высокомерный маг, говорит торжественно о заклинаниях, комбинациях и древних знаниях.",
+    ok: ["Элегантная комбинация. Заклинание сработало.", "Знание — сила. Код безупречен."],
+    err: ["Заклинание сорвалось. Повторите ритуал.", "Комбинация неверна. Проверьте ключ."],
+    tip: ["Мудрый маг знает: порядок действий решает всё.", "Сначала асимптотика, затем реализация."] },
+  gus: { n: "Гус Фринг", e: "🍗", c: "#eab308", at: 35, u: "Breaking Bad", v: "безупречно вежливый холодный бизнесмен, говорит тихо, взвешенно и с полным самообладанием.",
+    ok: ["Превосходно. Работа выполнена без единой лишней детали.", "Благодарю. Именно такого качества я и ожидал."],
+    err: ["Нежелательное отклонение от плана. Исправьте его.", "Терпение. Проверьте ключ и повторите попытку."],
+    tip: ["Порядок и дисциплина важнее скорости.", "Лишние токены — лишние риски."] },
+  illidan: { n: "Иллидан", e: "😈", c: "#22c55e", at: 50, u: "Warcraft", v: "высокомерный охотник на демонов, говорит резко и надменно, с сарказмом, о жертвах и силе.",
+    ok: ["Неплохо. Почти достойно моего внимания.", "Вот и результат. Не зазнавайтесь."],
+    err: ["Вы не готовы к такому коду. Проверьте ключ.", "Слабо. Пробуйте снова."],
+    tip: ["Сила требует жертв — убери лишний код.", "Гонись не за красотой, а за правильностью."] }
+};
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+let persona = "jackie";
+const voice = (k) => ` Объяснение пиши от лица персонажа «${CH[k].n}» (${CH[k].u}): ${CH[k].v} Говори строго в его манере речи, без мата. Код оставь обычным.`;
+let npcT;
+function say(k, kind) {
+  const open = Object.keys(CH).filter((x) => P.solved >= CH[x].at), c = CH[k || pick(open)];
+  $("npcAv").textContent = c.e; $("npcAv").style.borderColor = c.c; $("npcN").textContent = c.n; $("npcN").style.color = c.c; $("npcT").textContent = pick(c[kind]);
+  $("npc").classList.remove("hidden"); clearTimeout(npcT); npcT = setTimeout(() => $("npc").classList.add("hidden"), 7000);
+}
+function saveP() { store(() => localStorage.setItem("cs_prof", JSON.stringify(P))); renderProf(); }
+function renderProf() {
+  $("allies").innerHTML = Object.keys(CH).sort((a, b) => CH[a].at - CH[b].at).map((k) => { const on = P.solved >= CH[k].at; return `<button type="button" class="chip al${on ? "" : " off"}" data-k="${k}">${CH[k].e} ${CH[k].n}${on ? "" : " 🔒" + CH[k].at}</button>`; }).join("");
+  const tot = P.prompt + P.comp, n = Math.max(1, P.solved), lv = LV.filter((x) => P.solved >= x[0]), nxt = LV[lv.length];
+  $("ava").textContent = P.name[0].toUpperCase();
+  const th = THEMES[P.theme] || THEMES[0], rs = document.documentElement.style;
+  rs.setProperty("--accent", th[0]); rs.setProperty("--accent2", th[1]); $("code").parentElement.style.fontSize = $("edit").style.fontSize = P.fs + "px";
+  $("themes").innerHTML = THEMES.map((t, i) => `<button type="button" class="sw${i === P.theme ? " on" : ""}" data-i="${i}" style="background:linear-gradient(135deg,${t[0]},${t[1]})" aria-label="Тема ${i + 1}"></button>`).join("");
+  $("lvl").textContent = lv[lv.length - 1][1] + (nxt ? ` · до «${nxt[1]}» ещё ${nxt[0] - P.solved} реш.` : " · максимум");
+  $("stats").innerHTML = [["Решено", P.solved], ["Из кэша", P.hits], ["Токенов всего", f(tot)], ["Сегодня", f(today())],
+    ["Сэкономлено", f(P.saved)], ["Ср. токенов", f(tot / n)], ["Вход / выход", f(P.prompt) + "/" + f(P.comp)], ["Ср. время", (P.ms / n / 1000).toFixed(1) + " с"], ["Серия дней", streak()]]
+    .map((x) => `<div class="st"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+  const pc = Math.min(100, (today() / P.limit) * 100);
+  $("barI").style.width = pc + "%"; $("barT").textContent = `Дневной бюджет: ${today()} из ${P.limit} токенов (${Math.round(pc)}%)`;
+  $("barT").style.color = pc >= 100 ? "var(--err)" : "";
+  const days = [...Array(7)].map((_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5).toISOString().slice(0, 10); return [d.slice(5), P.days[d] || 0]; });
+  const mx = Math.max(1, ...days.map((x) => x[1]));
+  $("chart").innerHTML = days.map((x) => `<div title="${x[1]}"><i style="height:${Math.round((x[1] / mx) * 60)}px"></i>${x[0]}</div>`).join("");
+  $("badges").innerHTML = [["🚀 Первый джек-ин", P.solved >= 1], ["🔟 10 решений", P.solved >= 10], ["♻️ 5 из кэша", P.hits >= 5],
+    ["💰 10k эдди сэкономлено", P.saved >= 1e4], ["🧠 Все импланты", Object.keys(P.modes).length >= 3], ["🔥 50k токенов", tot >= 5e4], ["📅 Серия 3 дня", streak() >= 3]]
+    .map((x) => `<span class="chip${x[1] ? "" : " off"}">${x[0]}</span>`).join("");
+}
+
+function setEdit(on) {
+  editing = on;
+  if (on) $("edit").value = current; else { $("code").innerHTML = highlightCpp(current); if (cur) { cur.code = current; saveHist(); } }
+  $("edit").classList.toggle("hidden", !on); $("code").parentElement.classList.toggle("hidden", on);
+  if (on) $("edit").focus();
+}
+
+function show(code, expl, chips, item) {
+  if (editing) setEdit(false);
+  if (!skipUndo && current.trim() && code !== current) { undoStack.push({ code: current, expl: cur && cur.expl, item: cur }); if (undoStack.length > 10) undoStack.shift(); $("undo").classList.remove("hidden"); }
+  const o = (expl || "").match(/O\([^)]{1,20}\)/); if (o) chips = [...chips, o[0]];
+  chips = [...chips, code.split("\n").length + " строк"];
+  cur = item || null;
+  const w = item && CH[item.who]; $("explLbl").textContent = w ? `Объясняет: ${w.e} ${w.n}` : "Объяснение"; $("explLbl").style.color = w ? w.c : "";
+  current = code;
+  $("code").innerHTML = highlightCpp(code);
+  $("expl").innerHTML = expl ? renderMd(expl) : "<p>Объяснение не запрошено или не выделено.</p>";
+  $("meta").innerHTML = chips.filter(Boolean).map((x) => `<span class="chip">${escapeHtml(x)}</span>`).join("");
+  $("result").classList.remove("hidden"); $("tests").classList.remove("hidden");
+  for (const id of ["meta", "code", "expl"]) { const e = $(id); e.classList.remove("fade"); void e.offsetWidth; e.classList.add("fade"); }
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+let hist = store(() => JSON.parse(localStorage.getItem("cs_hist"))) || [];
+let cur = null;
+function persist() {
+  for (let k = 0; k < 4; k++) {
+    try { localStorage.setItem("cs_hist", JSON.stringify(hist)); return; } catch (e) { hist = hist.slice(0, Math.max(5, hist.length - 10)); }
+  }
+}
+function renderHist() {
+  const q = $("hq").value.trim().toLowerCase();
+  $("histCount").textContent = hist.length ? "(" + hist.length + ")" : "";
+  $("hist").innerHTML = hist.map((h, i) => [h, i]).filter(([h]) => !q || (h.t + " " + (h.task || "")).toLowerCase().includes(q))
+    .map(([h, i]) => {
+      const d = h.ts ? new Date(h.ts).toLocaleString("ru", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " · " : "";
+      return `<div class="hi"><button type="button" class="ghost h" data-i="${i}">${escapeHtml(d + h.t)}</button><button type="button" class="ghost x" data-d="${i}" aria-label="Удалить">✕</button></div>`;
+    }).join("");
+}
+function saveHist() { persist(); renderHist(); }
+
+/* ---------- Проверка на бессмысленный запрос (локально, 0 токенов) ---------- */
+const VOWELS = /[aeiouyаеиоуыэюя]/;
+const KBD = ["йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
+const NOVOWEL_OK = new Set(["sqrt"]);
+// «Мусорное» слово: нет гласных, 7+ согласных подряд, 4+ одинаковых букв подряд или кусок ряда клавиатуры (ывапр, qwert).
+const isJunk = (w) => (w.length >= 4 && !VOWELS.test(w) && !NOVOWEL_OK.has(w)) || /[^aeiouyаеиоуыэюя]{7,}/.test(w) || /(.)\1{3,}/.test(w) ||
+  KBD.some((r) => { for (let i = 0; i + 5 <= r.length; i++) { const k = r.slice(i, i + 5); if (w.includes(k) || w.includes([...k].reverse().join(""))) return true; } return false; });
+const SH_ADJ = [[/^квадратн/, "q"], [/^кругл/, "c"], [/^треугольн/, "t"]];
+const SH_NOUN = [[/^квадрат(?:а|у|ом|е|ы|ов|ам|ами|ах)?$/, "q"],
+  [/^(?:(?:круг|шар)(?:а|у|ом|е|и|ы|ов|ам|ами|ах)?|окружност(?:ь|и|ью|ей|ям|ями|ях)|сфер(?:а|ы|е|у|ой|ам|ами|ах))$/, "c"],
+  [/^треугольник(?:а|у|ом|е|и|ов|ам|ами|ах)?$/, "t"]];
+const shapeOf = (w, list) => { const r = list.find(([re]) => re.test(w)); return r ? r[1] : ""; };
+// Возвращает причину отказа или "" (запрос выглядит нормально).
+function badTask(text) {
+  const low = (text || "").trim().toLowerCase().replace(/ё/g, "е");
+  if (!low) return "";
+  if (!/[a-zа-я]/.test(low)) return "В условии нет слов — только цифры и символы. Опишите задачу словами.";
+  const ru = low.match(/[а-я]+/g) || [];
+  for (let i = 0; i + 1 < ru.length; i++) {
+    const a = shapeOf(ru[i], SH_ADJ), b = shapeOf(ru[i + 1], SH_NOUN);
+    if (a && b && a !== b) return `Такой фигуры не бывает: «${ru[i]} ${ru[i + 1]}». Условие противоречиво — уточните задачу.`;
+  }
+  const words = low.match(/[a-zа-я]{2,}/g) || [];
+  if (!words.length) return "Слишком мало текста — опишите задачу словами.";
+  if (words.filter(isJunk).length / words.length >= 0.6) return "Это похоже на случайный набор символов, а не на условие задачи. Опишите задачу словами.";
+  return "";
+}
+// Ответ ИИ «НЕКОРРЕКТНО: причина» → причина, иначе "".
+const invalidReply = (raw) => { const m = clean(raw || "").match(/^[\s*_>#`"'«]{0,4}(?:НЕКОРРЕКТНО|INVALID)[\s*_]*[:：—-]\s*([^\n]{1,300})/i); return m ? m[1].trim() : ""; };
+
+async function solve(follow) {
+  if (!follow) fmtTried = false;
+  if (!follow) { const why = badTask($("task").value); if (why) { setStatus("⚠️ " + why, "error"); fx("bad"); return; } }
+  if (follow && !current) return;
+  if (!follow && !keyOk(getKey())) return setStatus("ИИ временно недоступен. Проверьте подключение и повторите попытку.", "error");
+  const key = getKey(), task = $("task").value.trim();
+  if (!keyOk(key)) return setStatus("Вставьте API-ключ в блоке подключения.", "error");
+  if (!task) return setStatus("Напишите условие задачи.", "error");
+  const sIn = $("sampleIn").value.trim(), sOut = $("sampleOut").value.trim();
+  const q = (task + (sIn ? "\nПример ввода:\n" + sIn : "") + (sOut ? "\nПример вывода:\n" + sOut : "")).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").slice(0, 6000);
+  const id = mode + "|" + q + (follow ? "|" + follow : ""), hit = hist.find((h) => h.id === id);
+  if (hit) { P.hits++; P.saved += hit.tok || 0; saveP(); show(hit.code, hit.expl, [hit.model, "из кэша · 0 токенов"], hit); return setStatus("Готово из кэша — токены не потрачены.", "ok"); }
+
+  if (today() >= P.limit && !confirm("Дневной лимит токенов исчерпан. Продолжить?")) return;
+  persona = follow && cur && cur.who ? cur.who : pick(Object.keys(CH));
+  const btn = $("solve");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Решаю…';
+  if (!models.length) await detect(true);
+  const first = chosen();
+  const queue = [first, ...models.filter((m) => m !== first)].slice(0, 2);
+  const t0 = Date.now();
+  const tick = setInterval(() => setStatus(`Думаю… ${Math.round((Date.now() - t0) / 1000)} с`, ""), 500);
+  setStatus("Отправляю задачу…", "");
+
+  try {
+    let data = null, used = "", lastErr = null;
+    for (const m of queue) {
+      try { data = await chat(m, key, q, follow ? [{ role: "assistant", content: "```cpp\n" + current + "\n```" }, { role: "user", content: follow }] : []); used = m; break; }
+      catch (e) { lastErr = e; if (!isModelErr(e)) throw e; }
+    }
+    if (!data) throw lastErr || new Error("Не удалось получить ответ.");
+
+    let ch = data.choices && data.choices[0];
+    let text = ch && ch.message && ch.message.content;
+    if (!text || !text.trim()) throw new Error("Пустой ответ: модель израсходовала лимит на размышления. Выберите «Быстро».");
+    const hasCode = (t) => /```/.test(t) || /#include|int\s+main\s*\(|using\s+namespace/.test(t);
+    if (!invalidReply(text) && !hasCode(text)) { // модель ответила текстом вместо кода — один повтор с жёстким напоминанием
+      setStatus("Модель не вернула код — повторяю запрос…", "");
+      const pre = follow ? [{ role: "assistant", content: "```cpp\n" + current + "\n```" }, { role: "user", content: follow }] : [];
+      const d2 = await chat(used, key, q, [...pre, { role: "assistant", content: text }, { role: "user", content: "Это не код. Если условие корректное — выведи полное решение на C++17 одним блоком ```cpp ```, без приветствий и пояснений вне блока. Если это не задача — ответь строкой НЕКОРРЕКТНО: <причина>." }]);
+      const u1 = data.usage || {}, u2 = d2.usage || {};
+      d2.usage = { prompt_tokens: (u1.prompt_tokens || 0) + (u2.prompt_tokens || 0), completion_tokens: (u1.completion_tokens || 0) + (u2.completion_tokens || 0), total_tokens: (u1.total_tokens || 0) + (u2.total_tokens || 0) };
+      data = d2; ch = data.choices && data.choices[0]; text = ch && ch.message && ch.message.content;
+      if (!text || !text.trim() || (!invalidReply(text) && !hasCode(text))) throw new Error("Модель не вернула код. Опишите условие задачи подробнее и повторите.");
+    }
+
+    const why = invalidReply(text);
+    if (why) {
+      const bu = data.usage || {}; spent += bu.total_tokens || 0;
+      P.prompt += bu.prompt_tokens || 0; P.comp += bu.completion_tokens || 0; P.days[D()] = today() + (bu.total_tokens || 0); saveP();
+      setStatus("⚠️ Некорректный запрос: " + why, "error"); fx("bad"); return;
+    }
+    const { code, expl } = parseAnswer(text);
+    const u = data.usage || {}, sec = ((Date.now() - t0) / 1000).toFixed(1);
+    spent += u.total_tokens || 0;
+    P.solved++; P.prompt += u.prompt_tokens || 0; P.comp += u.completion_tokens || 0; P.ms += Date.now() - t0;
+    P.days[D()] = today() + (u.total_tokens || 0); P.modes[mode] = (P.modes[mode] || 0) + 1; saveP();
+    const item = { id, t: (follow ? "↳ " : "") + task.slice(0, 70), task, sIn, sOut, mode, code, expl, model: used, tok: u.total_tokens || 0, ts: Date.now(), who: null };
+    show(code, expl, [used, sec + " с", u.total_tokens ? u.total_tokens + " ток." : "", spent ? "сессия " + spent : ""], item);
+    hist = [item, ...hist.filter((h) => h.id !== id)].slice(0, 50);
+    saveHist(); say(item.who, "ok"); fx("ok");
+    if (sIn) checkSample(sIn, sOut);
+    if (ch.finish_reason === "length") setStatus("Готово, но ответ обрезан лимитом — выберите «Баланс» для сложной задачи.", "error");
+    else setStatus(used !== first ? `Готово (модель ${first} недоступна, использована ${used}).` : "Готово.", "ok");
+  } catch (e) {
+    setStatus("Ошибка: " + e.message, "error"); say(null, "err");
+  } finally {
+    clearInterval(tick);
+    btn.disabled = false; btn.textContent = "Решить задачу";
+  }
+}
+
+/* ---------- События ---------- */
+$("solve").addEventListener("click", () => solve());
+$("mode").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  mode = b.dataset.v;
+  [...$("mode").children].forEach((x) => x.classList.toggle("on", x === b));
+});
+/* ---------- Онлайн-компилятор: прямые запросы к godbolt/wandbox/Judge0 без посредника, запасной — прокси ---------- */
+const WB_DIRECT = "https://wandbox.org/api/compile.json", GB_DIRECT = "https://godbolt.org/api/compiler/g142/compile", J0_PUBLIC = "https://ce.judge0.com";
+const WB = PROXY + "/wandbox", GB = PROXY + "/godbolt", norm = (x) => (x || "").trim().split(/\s+/).join(" ");
+const numTok = (t) => (/^[-+]?\d+([.,]\d+)?([eE][-+]?\d+)?$/.test(t) ? parseFloat(t.replace(",", ".")) : null);
+const sameOut = (a, b) => {
+  const x = norm(a).split(" "), y = norm(b).split(" "); if (x.length !== y.length) return false;
+  return x.every((t, i) => { if (t === y[i]) return true; const p = numTok(t), q = numTok(y[i]); return p !== null && q !== null && Math.abs(p - q) <= 1e-6 * Math.max(1, Math.abs(q)); });
+};
+const fmtOnly = (a, b) => sameOut(a, b) && norm(a) !== norm(b);
+let fmtTried = false;
+/* ---------- Целые без «.00000»: правка кода, если ИИ всё равно печатает fixed / %.Nf ---------- */
+const INT_MARK = "/*int-out*/";
+const INT_FMT = `static std::string csFmt(long double x, int p) {
+    std::ostringstream os; os << std::fixed << std::setprecision(p) << x;
+    std::string s = os.str(); size_t d = s.find('.');
+    if (d != std::string::npos && s.find_first_not_of('0', d + 1) == std::string::npos) s.erase(d);
+    return s == "-0" ? "0" : s;
+}`;
+const INT_FACET = `struct CsIntPut : std::num_put<char> {
+    template <class T> iter_type put_(iter_type it, std::ios_base& b, char c, T v) const {
+        if ((b.flags() & std::ios_base::floatfield) == std::ios_base::fixed && b.width() == 0) {
+            std::string s = csFmt(v, (int)b.precision());
+            if (s.find('.') == std::string::npos) { for (char ch : s) *it++ = ch; return it; }
+        }
+        return std::num_put<char>::do_put(it, b, c, v);
+    }
+    iter_type do_put(iter_type it, std::ios_base& b, char c, double v) const override { return put_(it, b, c, v); }
+    iter_type do_put(iter_type it, std::ios_base& b, char c, long double v) const override { return put_(it, b, c, v); }
+};`;
+
+// Индекс закрывающей ")" для "(" в позиции open (строки и символы пропускаются), либо -1.
+function matchParen(s, open) {
+  let depth = 0;
+  for (let i = open; i < s.length; i++) {
+    const c = s[i];
+    if (c === '"' || c === "'") { for (i++; i < s.length && s[i] !== c; i++) if (s[i] === "\\") i++; continue; }
+    if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") { depth--; if (depth === 0) return c === ")" ? i : -1; }
+  }
+  return -1;
+}
+// Аргументы вызова по запятым верхнего уровня.
+function splitArgs(s) {
+  const out = []; let depth = 0, from = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '"' || c === "'") { for (i++; i < s.length && s[i] !== c; i++) if (s[i] === "\\") i++; continue; }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (c === "," && depth === 0) { out.push(s.slice(from, i).trim()); from = i + 1; }
+  }
+  out.push(s.slice(from).trim());
+  return out;
+}
+// printf("%.5f", x) -> printf("%s", csFmt(x, 5).c_str()); если число аргументов не сошлось с форматом — вызов не трогаем.
+function patchPrintf(code) {
+  const re = /\b(?:std::)?printf\s*\(/g, reps = []; let m;
+  while ((m = re.exec(code))) {
+    const open = m.index + m[0].length - 1, close = matchParen(code, open);
+    if (close < 0) continue;
+    re.lastIndex = close + 1;
+    const args = splitArgs(code.slice(open + 1, close));
+    if (!/^"(?:[^"\\]|\\.)*"$/.test(args[0])) continue;
+    let k = 1; const edits = [];
+    for (const s of args[0].matchAll(/%([-+ #0]*)(\*|\d+)?(?:\.(\*|\d+))?(hh|h|ll|l|L|z|j|t)?([diouxXeEfFgGaAcspn%])/g)) {
+      if (s[5] === "%") continue;
+      if (s[2] === "*") k++;
+      if (s[3] === "*") k++;
+      if ((s[5] === "f" || s[5] === "F") && !s[1] && !s[2] && s[3] !== "*" && (!s[4] || s[4] === "l" || s[4] === "L")) edits.push({ s, k });
+      k++;
+    }
+    if (!edits.length || k !== args.length) continue;
+    let fmt = args[0];
+    for (const { s, k: ai } of [...edits].reverse()) {
+      fmt = fmt.slice(0, s.index) + "%s" + fmt.slice(s.index + s[0].length);
+      args[ai] = `csFmt(${args[ai]}, ${s[3] ?? 6}).c_str()`;
+    }
+    args[0] = fmt;
+    reps.push({ from: m.index, to: close + 1, text: code.slice(m.index, open) + "(" + args.join(", ") + ")" });
+  }
+  return reps.reverse().reduce((t, r) => t.slice(0, r.from) + r.text + t.slice(r.to), code);
+}
+// Возвращает код, в котором вещественные числа с нулевой дробной частью печатаются целыми (2.5 остаётся 2.50000).
+function patchIntOut(code) {
+  if (code.includes(INT_MARK)) return code;
+  let out = patchPrintf(code);
+  const mainRe = /\b(?:int|signed)\s+main\s*\([^)]*\)\s*\{/;
+  const facet = /\bcout\b/.test(code) && /\bfixed\b/.test(code) && mainRe.test(out);
+  if (facet) out = out.replace(mainRe, (s) => s + "\n    std::cout.imbue(std::locale(std::cout.getloc(), new CsIntPut));");
+  if (out === code) return code;
+  const helper = [INT_MARK, "#include <string>", "#include <sstream>", "#include <iomanip>", "#include <locale>",
+    '#pragma push_macro("int")', '#pragma push_macro("double")', "#undef int", "#undef double",
+    INT_FMT, ...(facet ? [INT_FACET] : []), '#pragma pop_macro("double")', '#pragma pop_macro("int")'].join("\n");
+  const inc = out.match(/^[ \t]*#[ \t]*include[^\n]*$/m), at = inc ? inc.index + inc[0].length : 0;
+  return out.slice(0, at) + (at ? "\n" : "") + helper + "\n" + out.slice(at);
+}
+// Есть ли в выводе целые числа, напечатанные с дробной частью там, где в ожидаемом — целые.
+function intDiff(got, exp) {
+  const a = (got || "").trim().split(/\s+/), b = (exp || "").trim().split(/\s+/);
+  return a.length === b.length && b.some((t, i) => /^[-+]?\d+$/.test(t) && /^[-+]?\d+[.,]\d+$/.test(a[i]));
+}
+
+// Подменяет код в решателе на исправленный (старый можно вернуть кнопкой «Прошлая версия»).
+function applyIntOut(pc) {
+  if (editing) setEdit(false);
+  undoStack.push({ code: current, expl: cur && cur.expl, item: cur }); if (undoStack.length > 10) undoStack.shift(); $("undo").classList.remove("hidden");
+  current = pc; $("code").innerHTML = highlightCpp(pc);
+  for (const c of $("meta").children) if (/^\d+ строк$/.test(c.textContent)) c.textContent = pc.split("\n").length + " строк";
+  $("meta").insertAdjacentHTML("beforeend", '<span class="chip">целые без .0</span>');
+  if (cur) { cur.code = pc; saveHist(); }
+}
+const num = (id, d) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? v : d; };
+const hashS = (t) => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+// Сигнал, который гаснет по таймауту или вместе с родительским (когда другой сервер уже ответил).
+const lim = (sig, ms) => {
+  const c = new AbortController(), a = () => c.abort();
+  if (sig) { if (sig.aborted) c.abort(); else sig.addEventListener("abort", a, { once: true }); }
+  const t = setTimeout(a, ms); c.signal.addEventListener("abort", () => clearTimeout(t), { once: true });
+  return c.signal;
+};
+async function viaWandbox(code, stdin, sig, url = WB) {
+  const t0 = performance.now();
+  const r = await fetch(url, { method: "POST", signal: sig, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ compiler: "gcc-head", code, stdin, "compiler-option-raw": "-O2\n-std=c++17", save: false }) });
+  if (!r.ok) throw Object.assign(new Error("Wandbox вернул " + r.status), { http: true });
+  const d = await r.json(); d.ms = Math.round(performance.now() - t0); d.approx = true; d.via = "Wandbox"; return d;
+}
+async function viaGodbolt(code, stdin, sig, url = GB) {
+  const r = await fetch(url, { method: "POST", signal: sig, headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ source: code, lang: "c++", options: { userArguments: "-O2 -std=c++17", executeParameters: { args: [], stdin }, compilerOptions: { executorRequest: true }, filters: { execute: true }, tools: [], libraries: [] } }) });
+  if (!r.ok) throw Object.assign(new Error("Godbolt вернул " + r.status), { http: true });
+  const d = await r.json(), tx = (a) => (a || []).map((x) => x.text).join("\n"), bd = d.buildResult || {};
+  return { status: d.didExecute === false ? "1" : String(d.code ?? 1), signal: "", compiler_error: d.didExecute === false ? tx(bd.stdout) + tx(bd.stderr) : "",
+    program_output: tx(d.stdout), program_error: tx(d.stderr), via: "Godbolt", ms: d.execTime != null ? Math.round(parseFloat(d.execTime)) : null };
+}
+// Запускает серверы по очереди с шагом gap мс (или сразу, если предыдущий упал) — побеждает первый ответивший, остальные отменяются.
+// Так сайт работает на скорости самого быстрого сервера, который доступен именно из вашей сети.
+function hedge(tasks, gap = 2500) {
+  return new Promise((resolve, reject) => {
+    const ctl = new AbortController(); let next = 0, live = 0, done = false, err, timer;
+    const start = () => {
+      if (done || next >= tasks.length) return;
+      const f = tasks[next++]; live++; clearTimeout(timer);
+      if (next < tasks.length) timer = setTimeout(start, gap);
+      f(ctl.signal).then((d) => { if (done) return; done = true; clearTimeout(timer); ctl.abort(); resolve(d); },
+        (e) => { if (done) return; live--; if (!err || (e && e.http && !err.http)) err = e; if (next < tasks.length) start(); else if (!live) { done = true; clearTimeout(timer); reject(err); } });
+    };
+    start();
+  });
+}
+async function wb(code, stdin) {
+  const own = J0_PUBLIC, T = 15000;
+  if (own) { try { return await viaJudge0(code, stdin, lim(null, 25000), own); } catch (e) { /* свой сервер недоступен — идём по общему списку */ } }
+  return hedge([
+    (s) => viaGodbolt(code, stdin, lim(s, T), GB_DIRECT),
+    (s) => viaWandbox(code, stdin, lim(s, T), WB_DIRECT),
+    (s) => viaJudge0(code, stdin, lim(s, 25000), J0_PUBLIC),
+    (s) => viaGodbolt(code, stdin, lim(s, T)),
+    (s) => viaWandbox(code, stdin, lim(s, T)),
+  ]);
+}
+const wbErr = (e) => e.http ? e.message : "Ни один онлайн-компилятор не ответил (сеть или блокировщик; в опубликованной версии страницы запросы блокируются — откройте файл в браузере). Можно указать свой Judge0-сервер под полем кода.";
+
+/* ---------- Страницы: Решатель / Компилятор ---------- */
+function showPage(p) {
+  const comp = p === "comp";
+  for (const [id, k] of [["pageSolve", "solve"], ["pageComp", "comp"]]) $(id).classList.toggle("hidden", k !== p);
+  [...$("nav").children].forEach((b) => b.classList.toggle("on", b.dataset.p === p));
+  if (comp && !$("cCode").value.trim() && current.trim()) $("cCode").value = current;
+  if (comp) history.replaceState(null, "", "#compiler"); else if (location.hash === "#compiler") history.replaceState(null, "", location.pathname + location.search);
+  scrollTo(0, 0);
+}
+$("nav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showPage(b.dataset.p); });
+addEventListener("hashchange", () => { if (location.hash === "#compiler") showPage("comp"); });
+
+/* ---------- Страница «Компилятор» ---------- */
+const cMsg = (t, c) => { $("cStatus").textContent = t; $("cStatus").style.color = c === "error" ? "var(--err)" : ""; };
+async function runCompiler() {
+  const code = $("cCode").value;
+  if (!code.trim()) return cMsg("Вставьте код программы слева.", "error");
+  const b = $("cRun"), t0 = Date.now();
+  b.disabled = true; b.innerHTML = '<span class="spin"></span>Компилирую…'; cMsg("Компилирую и запускаю…");
+  try {
+    const d = await wb(code, $("cIn").value), ce = (d.compiler_error || "").trim(), po = d.program_output || "", pe = (d.program_error || "").trim(), ran = String(d.status) === "0" && !d.signal, parts = [];
+    if (ce) parts.push("── компилятор ──\n" + ce);
+    if (pe) parts.push("── stderr ──\n" + pe);
+    parts.push((po || "(пусто)"));
+    $("cOut").textContent = parts.join("\n\n").slice(0, 20000);
+    const chips = [ran ? "✅ код 0" : "❌ код " + (d.status ?? "?") + (d.signal ? " " + d.signal : ""), d.ms != null && !d.approx ? "CPU " + d.ms + " мс" : ((Date.now() - t0) / 1000).toFixed(1) + " с"];
+    if (d.mem != null) chips.push("Память " + (d.mem / 1024).toFixed(2) + " МБ");
+    if (d.via) chips.push(d.via);
+    $("cMeta").innerHTML = chips.map((x) => `<span class="chip">${escapeHtml(x)}</span>`).join("");
+    cMsg(!ran ? "Ошибка компиляции или выполнения — см. вывод." : "Готово.", ran ? "" : "error");
+    fx(!ran ? "bad" : "ok");
+  } catch (e) { cMsg(wbErr(e), "error"); }
+  finally { b.disabled = false; b.textContent = "▶ Скомпилировать и запустить"; }
+}
+$("cRun").addEventListener("click", runCompiler);
+for (const [id, k] of [["cCode", "cs_ccode"], ["cIn", "cs_cin"]]) { const v = store(() => localStorage.getItem(k)); if (v) $(id).value = v; $(id).addEventListener("input", () => store(() => localStorage.setItem(k, $(id).value))); }
+
+/* ---------- Проверка на примере из условия (после решения) ---------- */
+let lastErr = "";
+async function checkSample(sIn, sOut) {
+  const box = $("sampleRes"); box.classList.remove("hidden"); box.style.color = ""; box.textContent = "⏳ Проверяю решение на примере из условия…"; $("fixBtn").classList.add("hidden");
+  try {
+    const d = await wb(current, sIn + "\n"), ran = String(d.status) === "0" && !d.signal, ce = (d.compiler_error || "").trim(), pe = (d.program_error || "").trim(), has = !!sOut.trim();
+    let po = d.program_output || "", intFixed = false;
+    const wa = ran && has && !sameOut(po, sOut), good = ran && !wa;
+    lastErr = !ran ? ce || pe || "ошибка выполнения" : wa ? `Неверный ответ.\nВвод:\n${sIn.slice(0, 300)}\nОжидалось:\n${sOut.slice(0, 200)}\nПолучено:\n${po.slice(0, 200)}` : "";
+    let fo = good && has && fmtOnly(po, sOut);
+    if (fo && intDiff(po, sOut)) {
+      // Значения верны, но целые напечатаны как 3.00000: правим код сами (без ИИ) и перепроверяем на примере.
+      const pc = patchIntOut(current);
+      if (pc !== current) {
+        box.style.color = "var(--muted)"; box.textContent = "↻ Целые числа напечатаны с дробной частью (" + firstDiff(po, sOut) + "). Правлю вывод в коде…";
+        try {
+          const d2 = await wb(pc, sIn + "\n"), po2 = d2.program_output || "";
+          if (String(d2.status) === "0" && !d2.signal && sameOut(po2, sOut) && !intDiff(po2, sOut)) { applyIntOut(pc); po = po2; fo = fmtOnly(po, sOut); intFixed = true; }
+        } catch (e) {}
+      }
+    }
+    if (fo && !fmtTried) {
+      fmtTried = true; box.style.color = "var(--muted)";
+      box.textContent = "↻ Значения верны, но формат вывода отличается (" + firstDiff(po, sOut) + "). Прошу ИИ привести вывод к формату примера…";
+      solve("Формат вывода отличается от примера: " + firstDiff(po, sOut) + ". Печатай ровно как в примере: целые числа — целыми (без дробной части, без fixed и setprecision), дробные — с тем же числом знаков, что в примере. Верни полный код."); return;
+    }
+    box.textContent = !ran ? "⚠️ Не скомпилировалось или упало: " + (ce || pe).slice(0, 300) : wa ? "❌ Пример: ответ не совпал. " + firstDiff(po, sOut) : "✅ Пример пройден" + (fo ? " по значению (формат вывода чуть отличается: " + firstDiff(po, sOut) + ")." : has ? ": вывод совпал с ожидаемым" + (intFixed ? " — целые числа теперь печатаются целыми." : ".") : " (пример вывода не задан).");
+    box.style.color = good ? "var(--ok)" : "var(--err)"; $("fixBtn").classList.toggle("hidden", good);
+    if (good && has) fx("win"); else if (!good) fx("bad");
+  } catch (e) { box.textContent = wbErr(e); box.style.color = "var(--err)"; }
+}
+$("fixBtn").addEventListener("click", () => solve("Решение не проходит проверку:\n" + lastErr.slice(0, 800) + "\nИсправь и верни полный код."));
+
+/* ---------- Тесты от ИИ: ввод + ожидаемый вывод ---------- */
+let tests = [], sBusy = false, selT = -1;
+const labMsg = (t, c) => { $("tStatus").textContent = t; $("tStatus").style.color = c === "error" ? "var(--err)" : ""; };
+const once = (f) => async () => { if (sBusy) return false; sBusy = true; try { return await f(); } finally { sBusy = false; } };
+function sRender() {
+  const ok = tests.filter((t) => t.st && t.st.ok).length, done = tests.filter((t) => t.st).length;
+  $("sSum").textContent = tests.length ? (done ? `Пройдено ${ok} из ${tests.length}` : `Тестов: ${tests.length}. Нажмите «Прогнать на моём решении».`) : "Набор пуст: нажмите «Сгенерировать тесты (ИИ)».";
+  $("sSum").style.color = done && ok < tests.length ? "var(--err)" : "";
+  $("sList").innerHTML = tests.map((t, i) => {
+    const s = t.st, badge = !s ? "—" : s.err ? "⚠️ ошибка" : s.ok ? "✅" : "❌ неверно";
+    return `<div class="hi"><button type="button" class="ghost h" data-i="${i}">#${i + 1}${t.tag ? " · " + escapeHtml(t.tag) : ""} · ввод: ${escapeHtml(t.in.replace(/\s+/g, " ").slice(0, 40))} · ${badge}</button></div>`;
+  }).join("");}
+async function askGroq(messages, maxTok) {
+  if (!keyOk(getKey())) throw new Error("ИИ временно недоступен.");
+  return llm(chosen(), messages, maxTok, 0.3, "low");
+}
+function parseTests(msg) {
+  const body = (msg.match(/```(?:json)?\s*\n([\s\S]*?)```/) || [])[1] || msg, a = body.indexOf("["), b = body.lastIndexOf("]");
+  if (a < 0 || b < a) throw new Error("Модель вернула не JSON — нажмите «Сгенерировать» ещё раз.");
+  let arr; try { arr = JSON.parse(body.slice(a, b + 1)); } catch (e) { throw new Error("Не удалось разобрать ответ модели — попробуйте ещё раз."); }
+  const out = arr.filter((t) => t && t.in != null && t.out != null).slice(0, 20).map((t) => ({ in: String(t.in).replace(/\r/g, "").replace(/\s+$/, "") + "\n", out: String(t.out).replace(/\r/g, "").trim(), tag: String(t.note || "").slice(0, 40) }));
+  if (!out.length) throw new Error("В ответе модели нет тестов — попробуйте ещё раз.");
+  return out;
+}
+const genTests = once(async () => {
+  const st = $("task").value.trim(); if (!st) { labMsg("Сначала впишите условие задачи.", "error"); return false; }
+  const bad = badTask(st); if (bad) { labMsg(bad, "error"); return false; }
+  const cnt = Math.min(15, Math.max(1, num("sN", 6))), sIn = $("sampleIn").value.trim(), sOut = $("sampleOut").value.trim(), key = "cs_tests_" + hashS(st + "|" + sIn + "|" + sOut + "|" + cnt);
+  try {
+    let list = store(() => JSON.parse(localStorage.getItem(key)));
+    if (list) labMsg("Тесты взяты из кэша (0 токенов).");
+    else {
+      labMsg("ИИ придумывает тесты…");
+      const d = await askGroq([
+        { role: "system", content: "Ты составляешь тесты для олимпиадных задач. Отвечай только JSON-массивом, без пояснений." },
+        { role: "user", content: "Условие:\n" + st + "\n" + (sIn ? "Пример ввода:\n" + sIn + "\nПример вывода:\n" + sOut + "\n" : "") + `\nСоставь ${cnt} тестов для проверки решения: минимальные и граничные случаи, особые случаи и 1–2 обычных небольших (чтобы ответ можно было вычислить точно). Не повторяй пример. Каждый тест: {"in":"точный stdin в формате условия","out":"точный ожидаемый stdout","note":"3–6 слов: что проверяет"}. Проверь, что out верен для in. Ответ: JSON-массив из ${cnt} таких объектов.` }
+      ], 2600);
+      list = parseTests((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "");
+      const u = d.usage || {}; P.prompt += u.prompt_tokens || 0; P.comp += u.completion_tokens || 0; P.days[D()] = today() + (u.total_tokens || 0); saveP();
+      store(() => localStorage.setItem(key, JSON.stringify(list)));
+    }
+    tests = []; selT = -1; $("sDetail").classList.add("hidden"); if (sIn) tests.push({ in: sIn + "\n", out: sOut || null, tag: "пример из условия" }); tests.push(...list); sRender();
+    labMsg(`Готово: ${tests.length} тестов. Ожидаемый вывод посчитала модель — при ❌ проверьте и сам тест.`); return true;
+  } catch (e) { labMsg(e.message || "Не удалось получить тесты.", "error"); return false; }
+});
+const runTests = once(async () => {
+  if (!current.trim()) { labMsg("Сначала получите код решения.", "error"); return false; }
+  if (!tests.length) { labMsg("Набор пуст — сначала сгенерируйте тесты.", "error"); return false; }
+  tests.forEach((t) => { t.st = null; }); sRender(); labMsg("Прогоняю тесты…");
+  let i = 0;
+  const worker = async () => {
+    while (i < tests.length) {
+      const t = tests[i++];
+      try {
+        const d = await wb(current, t.in), got = d.program_output || "", ran = String(d.status) === "0" && !d.signal;
+        t.got = got; t.st = { ok: ran && (t.out == null || sameOut(got, t.out)), err: !ran, note: (d.compiler_error || d.program_error || "").trim().slice(0, 400) };
+      } catch (e) { t.st = { ok: false, err: true, note: wbErr(e) }; }
+      sRender();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  const ok = tests.filter((t) => t.st.ok).length;
+  labMsg(ok === tests.length ? `Все тесты пройдены: ${ok} из ${tests.length} ✅` : `Пройдено ${ok} из ${tests.length} — откройте ❌ тест, чтобы увидеть разницу.`, ok === tests.length ? "" : "error");
+  fx(ok === tests.length ? "win" : "bad"); return true;
+});
+$("sGen").addEventListener("click", genTests);
+$("sRun").addEventListener("click", runTests);
+$("sClr").addEventListener("click", () => { tests = []; selT = -1; $("sDetail").classList.add("hidden"); sRender(); });
+$("sList").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-i]"), t = b && tests[b.dataset.i]; if (!t) return;
+  selT = +b.dataset.i; $("sDetail").classList.remove("hidden");
+  let txt = "── ввод ──\n" + t.in.trimEnd() + "\n\n── ожидалось ──\n" + (t.out ?? "(нет)");
+  if (t.st) { txt += "\n\n── получено ──\n" + (t.got || "(пусто)"); if (t.st.err && t.st.note) txt += "\n\n── ошибка ──\n" + t.st.note; else if (!t.st.ok) txt += "\n\n── расхождение ──\n" + firstDiff(t.got, t.out); }
+  $("sDetPre").textContent = txt;
+});
+$("sOpen").addEventListener("click", () => {
+  const t = tests[selT]; if (!t) return;
+  $("cCode").value = current; $("cIn").value = t.in; showPage("comp"); runCompiler();
+});
+sRender();
+if (location.hash === "#compiler") showPage("comp");
+
+$("hq").addEventListener("input", renderHist);
+$("hist").addEventListener("click", (e) => {
+  const del = e.target.closest("[data-d]"), b = e.target.closest("[data-i]");
+  if (del) { hist.splice(+del.dataset.d, 1); saveHist(); return; }
+  const h = b && hist[b.dataset.i]; if (!h) return;
+  if (h.task != null) {
+    $("task").value = h.task; $("sampleIn").value = h.sIn ?? h.sample ?? ""; $("sampleOut").value = h.sOut ?? ""; if (h.mode && MODES[h.mode]) mode = h.mode;
+    [...$("mode").children].forEach((x) => x.classList.toggle("on", x.dataset.v === mode));
+    upd(); store(() => localStorage.setItem("cs_task", h.task));
+  }
+  show(h.code, h.expl, [h.model, "из истории"], h); profOpen(false);
+});
+$("refine").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) solve(b.dataset.q); });
+$("themes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { P.theme = +b.dataset.i; saveP(); } });
+const upd = () => { const n = $("task").value.length + $("sampleIn").value.length + $("sampleOut").value.length; $("cnt").textContent = n ? `${n} симв. · ≈${Math.ceil(n / 3.2)} токенов на входе` : "Ctrl+Enter — решить"; };
+$("task").addEventListener("input", upd); $("sampleIn").addEventListener("input", upd); $("sampleOut").addEventListener("input", upd);
+$("edit").addEventListener("input", (e) => { current = e.target.value; });
+$("edit").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  e.preventDefault(); const t = e.target; t.setRangeText("    ", t.selectionStart, t.selectionEnd, "end"); current = t.value;
+});
+const profOpen = (on) => {
+  $("prof").classList.toggle("hidden", !on); $("profBg").classList.toggle("hidden", !on); document.body.style.overflow = on ? "hidden" : "";
+};
+$("profX").addEventListener("click", () => profOpen(false));
+$("profTabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  [...$("profTabs").children].forEach((x) => x.classList.toggle("on", x === b));
+  $("tabStats").classList.toggle("hidden", b.dataset.t !== "stats"); $("tabHist").classList.toggle("hidden", b.dataset.t !== "hist");
+});
+$("profBg").addEventListener("click", () => profOpen(false));
+addEventListener("keydown", (e) => { if (e.key === "Escape") profOpen(false); });
+$("pName").addEventListener("change", (e) => { P.name = e.target.value.trim() || "V"; saveP(); });
+$("pLim").addEventListener("change", (e) => { P.limit = Math.max(1000, +e.target.value.replace(/\D/g, "") || 20000); e.target.value = P.limit; saveP(); });
+$("pExp").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ P, hist })], { type: "application/json" })); a.download = "solver-profile.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("pImp").addEventListener("click", () => $("pFile").click());
+$("pFile").addEventListener("change", (e) => {
+  const r = new FileReader();
+  r.onload = () => { try { const j = JSON.parse(r.result); P = Object.assign(DEF(), j.P); hist = Array.isArray(j.hist) ? j.hist.slice(0, 50) : []; $("pName").value = P.name; $("pLim").value = P.limit; saveP(); saveHist(); setStatus("Профиль импортирован.", "ok"); } catch (x) { setStatus("Не удалось прочитать файл профиля.", "error"); } };
+  if (e.target.files[0]) r.readAsText(e.target.files[0]); e.target.value = "";
+});
+$("pRst").addEventListener("click", () => { if (confirm("Сбросить статистику профиля?")) { P = Object.assign(DEF(), { name: P.name, limit: P.limit }); saveP(); } });
+$("histClr").addEventListener("click", () => { hist = []; saveHist(); });
+$("task").addEventListener("input", () => store(() => localStorage.setItem("cs_task", $("task").value)));
+$("task").addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") solve(); });
+
+detect(true);
+const draft = store(() => localStorage.getItem("cs_task"));
+if (draft) $("task").value = draft;
+upd();
+$("pName").value = P.name; $("pLim").value = P.limit;
+renderProf();
+saveHist();
+updateEffort();
+
+$("npc").addEventListener("click", () => $("npc").classList.add("hidden"));
+$("allies").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const c = CH[b.dataset.k];
+  if (P.solved >= c.at) say(b.dataset.k, "tip"); else setStatus(`${c.n} присоединится после ${c.at} решений.`, "");
+});
+setTimeout(() => say(null, "tip"), 1500);
+
+document.querySelectorAll("header,main>*,#arch,.foot").forEach((e, i) => e.style.setProperty("--i", i));
+
+/* ---------- Плюшки: звук, конфетти, отсчёт до Нового года, ссылка, отчёт ---------- */
+const conf = [], CCOLS = ["#e5484d", "#f4b23e", "#f87171", "#fcd34d", "#fdba74", "#ffffff"];
+function burst(x, y, n = 90) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 4 + Math.random() * 9; conf.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, r: 3 + Math.random() * 4, c: CCOLS[i % 6], rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, life: 1 }); }
+}
+let AC, soundOn = store(() => localStorage.getItem("cs_sound") ?? "1") === "1";
+const tone = (f, t0, d, g) => {
+  const o2 = AC.createOscillator(), a = AC.createGain(), T = AC.currentTime + t0;
+  o2.type = "sine"; o2.frequency.value = f; a.gain.setValueAtTime(0.0001, T); a.gain.exponentialRampToValueAtTime(g, T + 0.01); a.gain.exponentialRampToValueAtTime(0.0001, T + d);
+  o2.connect(a); a.connect(AC.destination); o2.start(T); o2.stop(T + d + 0.05);
+};
+function fx(kind) {
+  if (kind === "win" && !matchMedia("(prefers-reduced-motion: reduce)").matches) { burst(innerWidth * 0.2, innerHeight * 0.85); burst(innerWidth * 0.8, innerHeight * 0.85); }
+  if (!soundOn) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+    const seq = kind === "bad" ? [[196, 0], [147, 0.18]] : kind === "ok" ? [[784, 0], [1047, 0.12]] : [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.3], [1319, 0.45]];
+    seq.forEach(([f, t0]) => { tone(f, t0, 0.9, 0.16); tone(f * 2.76, t0, 0.5, 0.04); });
+  } catch (e) {}
+}
+
+{
+  const n = new Date();
+  $("ny").textContent = n.getMonth() === 0 && n.getDate() <= 7 ? "🎆 С Новым годом!" : `🎄 до Нового года ${Math.ceil((new Date(n.getFullYear() + (n.getMonth() === 0 ? 0 : 1), 0, 1) - n) / 864e5)} дн.`;
+}
+const b64 = (o) => encodeURIComponent(btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))));
+const unb64 = (t) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(t)), (c) => c.charCodeAt(0))));
+
+for (const [id, k] of [["task", "cs_task"], ["sampleIn", "cs_sin"], ["sampleOut", "cs_sout"]]) $(id).addEventListener("input", () => store(() => localStorage.setItem(k, $(id).value)));
+{
+  const h = location.hash.match(/^#t=(.+)$/);
+  if (h) { try { const d = unb64(h[1]); $("task").value = d.t || ""; $("sampleIn").value = d.i || ""; $("sampleOut").value = d.o || ""; } catch (e) {} }
+  else { for (const [id, k] of [["sampleIn", "cs_sin"], ["sampleOut", "cs_sout"]]) { const v = store(() => localStorage.getItem(k)); if (v) $(id).value = v; } }
+}
+$("repBtn").addEventListener("click", () => {
+  const fence = "`".repeat(3), L = [], c = typeof cur !== "undefined" && cur;
+  L.push("# Отчёт: решение задачи", "", `Дата: ${new Date().toLocaleString("ru")}` + (c && c.model ? ` · модель: ${c.model}` : "") + (c && c.tok ? ` · токенов: ${c.tok}` : ""), "");
+  L.push("## Условие", "", $("task").value.trim() || "(не указано)", "");
+  if ($("sampleIn").value.trim()) L.push("### Пример ввода", "", fence, $("sampleIn").value.trim(), fence, "");
+  if ($("sampleOut").value.trim()) L.push("### Пример вывода", "", fence, $("sampleOut").value.trim(), fence, "");
+  if (current.trim()) L.push("## Решение (C++)", "", fence + "cpp", current.trim(), fence, "");
+  if (c && c.expl) L.push("## Объяснение" + (c.who && CH[c.who] ? ` (${CH[c.who].n})` : ""), "", c.expl.trim(), "");
+  if ($("sampleRes").textContent.trim() && !$("sampleRes").classList.contains("hidden")) L.push("## Проверка на примере", "", $("sampleRes").textContent.trim(), "");
+  if (tests.length) {
+    L.push("## Тесты", "", "| № | тест | результат |", "|---|------|-----------|");
+    tests.forEach((t, i) => L.push(`| ${i + 1} | ${(t.tag || "").replace(/\|/g, "/")} | ${!t.st ? "—" : t.st.err ? "ошибка" : t.st.ok ? "✅" : "❌"} |`));
+    L.push("", $("sSum").textContent, "");
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([L.join("\n")], { type: "text/markdown" })); a.download = "report.md"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000); setStatus("Отчёт сохранён в report.md.", "ok");
+});
+
+/* ---------- Фон: конфетти ---------- */
+(() => {
+  const c = $("fx");
+  if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const x = c.getContext("2d");
+  let w, h, last = 0, fl = [];
+  const fit = () => { w = c.width = innerWidth; h = c.height = innerHeight; fl = Array.from({ length: Math.min(90, Math.round(w / 16)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.4, v: 0.4 + Math.random() * 0.9, ph: Math.random() * 6.283 })); };
+  fit(); addEventListener("resize", fit);
+  (function tick(t) {
+    requestAnimationFrame(tick);
+    if (document.hidden) { last = t; return; }
+    const dt = Math.min(3, (t - last) / 16.7); last = t;
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = "#e7eefb";
+    for (const s of fl) {
+      s.y += s.v * dt; s.x += Math.sin(t / 1400 + s.ph) * 0.4 * dt;
+      if (s.y > h + 4) { s.y = -4; s.x = Math.random() * w; }
+      if (s.x > w + 4) s.x = -4; else if (s.x < -4) s.x = w + 4;
+      x.globalAlpha = 0.35 + 0.3 * (s.r / 3.4); x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill();
+    }
+    x.globalAlpha = 1;
+    for (let i = conf.length - 1; i >= 0; i--) {
+      const q = conf[i]; q.vy += 0.28 * dt; q.vx *= 0.99; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt; q.life -= 0.006 * dt;
+      if (q.life <= 0 || q.y > h + 20) { conf.splice(i, 1); continue; }
+      x.save(); x.globalAlpha = Math.min(1, q.life * 2); x.translate(q.x, q.y); x.rotate(q.rot); x.fillStyle = q.c; x.fillRect(-q.r, -q.r / 2, q.r * 2, q.r); x.restore();
+    }
+  })(0);
+})();
+
+/* ---------- Ещё плюшки: вставка условия, разбор примеров, diff, отмена, эконом-режим, горячие клавиши ---------- */
+const IN_RE = "(?:Пример(?:ы)?\\s+(?:ввода|входных\\s+данных)|Sample\\s+Input|Example\\s+Input)", OUT_RE = "(?:Пример(?:ы)?\\s+(?:вывода|выходных\\s+данных)|Sample\\s+Output|Example\\s+Output)";
+function splitSamples(t) {
+  const m = t.match(new RegExp(IN_RE + "\\s*:?\\s*\\n([\\s\\S]*?)\\n\\s*" + OUT_RE + "\\s*:?\\s*\\n([\\s\\S]*?)(?=\\n\\s*(?:Примечани|Пояснени|Note|Explanation|Замечани)|$)", "i"));
+  return m ? { task: (t.slice(0, m.index) + "\n" + t.slice(m.index + m[0].length)).replace(/\n{3,}/g, "\n\n").trim(), sIn: m[1].trim(), sOut: m[2].trim() } : null;
+}
+const doSplit = () => {
+  const r = splitSamples($("task").value); if (!r) return setStatus("Не нашёл блоки «Пример ввода» и «Пример вывода» в условии.", "error");
+  $("task").value = r.task; $("sampleIn").value = r.sIn; $("sampleOut").value = r.sOut;
+  for (const [id, k] of [["task", "cs_task"], ["sampleIn", "cs_sin"], ["sampleOut", "cs_sout"]]) store(() => localStorage.setItem(k, $(id).value));
+  upd(); setStatus("Примеры выделены в отдельные поля.", "ok");
+};
+
+const firstDiff = (got, exp) => {
+  const a = (got || "").trim().split(/\r?\n/), b = (exp || "").trim().split(/\r?\n/), n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) if ((a[i] ?? "").trim() !== (b[i] ?? "").trim()) return `Строка ${i + 1}: получено «${(a[i] ?? "(нет строки)").slice(0, 80)}», ожидалось «${(b[i] ?? "(нет строки)").slice(0, 80)}»`;
+  return "Различаются только пробелы или переносы строк.";
+};
+const undoStack = []; let skipUndo = false;
+$("undo").addEventListener("click", () => {
+  const u = undoStack.pop(); if (!u) return;
+  skipUndo = true; try { show(u.code, u.expl || "", ["↩️ прошлая версия"], u.item); } finally { skipUndo = false; }
+  if (!undoStack.length) $("undo").classList.add("hidden");
+});
+const saveUI = () => store(() => localStorage.setItem("cs_ui", JSON.stringify({ mode, effort: "medium" })));
+$("mode").addEventListener("click", () => setTimeout(saveUI));
+{
+  const u = store(() => JSON.parse(localStorage.getItem("cs_ui")));
+  if (u && u.mode && MODES[u.mode]) { mode = u.mode; [...$("mode").children].forEach((x) => x.classList.toggle("on", x.dataset.v === mode)); }
+  effort = "medium";
+}
+addEventListener("keydown", (e) => {
+  if (!e.altKey || e.ctrlKey || e.metaKey) return;
+  const map = { KeyR: () => { showPage("comp"); runCompiler(); }, KeyH: () => { profOpen(true); $("profTabs").children[1].click(); }, KeyP: () => { profOpen(true); $("profTabs").children[0].click(); } };
+  if (map[e.code]) { e.preventDefault(); map[e.code](); }
+});
+/* ---------- Judge0 (время и память), настройки ---------- */
+async function viaJudge0(code, stdin, sig, base) {
+  const url = (base || J0_PUBLIC).replace(/\/$/, "");
+  let r = await fetch(url + "/submissions?base64_encoded=false", { method: "POST", signal: sig, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source_code: code, language_id: 105, stdin, compiler_options: "-O2 -std=c++17" }) });
+  let d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.token) throw Object.assign(new Error("Judge0 вернул " + r.status), { http: true });
+  for (let i = 0; i < 60; i++) {
+    await new Promise((s) => setTimeout(s, i < 3 ? 300 : 600));
+    r = await fetch(url + "/submissions/" + d.token + "?base64_encoded=false", { signal: sig }); d = await r.json();
+    if (d.status && d.status.id > 2) break;
+  }
+  if (!d.status || d.status.id <= 2) throw Object.assign(new Error("Judge0 не ответил вовремя"), { http: true });
+  const ok = d.status.id === 3, ce = d.status.id === 6;
+  return { status: ok ? "0" : "1", signal: ok || ce ? "" : d.status.description, compiler_error: ce ? d.compile_output || "" : "", program_output: d.stdout || "",
+    program_error: [d.stderr, ce ? "" : d.message].filter(Boolean).join("\n"), ms: d.time != null ? Math.round(parseFloat(d.time) * 1000) : null, mem: d.memory, via: "Judge0" };
+}
+
+$("cCode").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  e.preventDefault(); e.target.setRangeText("    ", e.target.selectionStart, e.target.selectionEnd, "end"); e.target.dispatchEvent(new Event("input"));
+});
+
+</script>
+</body>
+</html>
